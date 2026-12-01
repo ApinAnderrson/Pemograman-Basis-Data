@@ -1,8 +1,8 @@
 <?php
 // Koneksi ke database MySQL memakai PDO.
-// Pengaturan host, port, nama database, user, dan password ada di config.php.
+// Pengaturan host, port, nama database, user, dan password ada di config/database.php.
 
-$config = require __DIR__ . '/../config.php';
+$config = require __DIR__ . '/../config/database.php';
 
 $pdo = new PDO(
     "mysql:host={$config['host']};port={$config['port']};dbname={$config['database']};charset=utf8mb4",

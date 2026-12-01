@@ -32,7 +32,7 @@ CREATE TABLE `bookings` (
   `notes` text DEFAULT NULL,
   `checked_in_at` datetime DEFAULT NULL,
   `checked_out_at` datetime DEFAULT NULL,
-  `created_by` int(11) UNSIGNED NOT NULL,
+  `created_by` int(11) UNSIGNED DEFAULT NULL,
   `updated_by` int(11) UNSIGNED DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
@@ -383,10 +383,20 @@ INSERT INTO `settings` (`key`, `value`) VALUES
   ('recaptcha_enabled', '0'), ('recaptcha_site_key', ''), ('recaptcha_secret_key', ''),
   ('tax_enabled', '0'), ('tax_rate', '0'), ('tax_label', 'Pajak'), ('default_commission_rate', '0');
 INSERT INTO `categories` (`id`, `name`, `description`, `is_active`) VALUES
-  (1, 'Pijat', 'Layanan pijat demo', 1);
+  (1, 'Pijat', 'Layanan pijat demo', 1),
+  (2, 'Facial', 'Perawatan wajah', 1),
+  (3, 'Body & Nail', 'Perawatan tubuh dan kuku', 1),
+  (4, 'Paket', 'Paket spa Aruna', 1);
 INSERT INTO `services` (`id`, `name`, `category_id`, `duration_minutes`, `price`, `is_active`) VALUES
   (1, 'Pijat Relaksasi', 1, 60, 150000.00, 1),
-  (2, 'Pijat Kaki', 1, 30, 75000.00, 1);
+  (2, 'Pijat Kaki', 1, 30, 75000.00, 1),
+  (3, 'Hydra Facial', 2, 60, 599000.00, 1),
+  (4, 'Aromatherapy Massage', 1, 90, 399000.00, 1),
+  (5, 'Gold Glow Treatment', 2, 90, 999000.00, 1),
+  (6, 'Manicure & Pedicure', 3, 60, 299000.00, 1),
+  (7, 'Paket Essentials', 4, 120, 1299000.00, 1),
+  (8, 'Paket Renew & Relax', 4, 180, 2899000.00, 1),
+  (9, 'Paket Luxury Escape', 4, 240, 3999000.00, 1);
 INSERT INTO `rooms` (`id`, `name`, `status`) VALUES (1, 'Ruang Demo 1', 'active');
 INSERT INTO `therapists` (`id`, `name`, `specialty`, `commission_rate`, `status`) VALUES
   (1, 'Terapis Demo', 'Pijat Relaksasi', 20.00, 'active');

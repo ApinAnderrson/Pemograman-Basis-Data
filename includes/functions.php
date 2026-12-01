@@ -71,8 +71,14 @@ function check_csrf()
 {
     $token = $_POST['csrf_token'] ?? '';
     if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
-        http_response_code(400);
-        die('Sesi form sudah kedaluwarsa. Silakan muat ulang halaman dan coba lagi.');
+        $message = 'Sesi form sudah kedaluwarsa. Silakan muat ulang halaman dan coba lagi.';
+        http_response_code(419);
+        // Form booking di website mengirim lewat fetch dan menunggu JSON
+        if (strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
+            header('Content-Type: application/json; charset=utf-8');
+            die(json_encode(['ok' => false, 'message' => $message]));
+        }
+        die($message);
     }
 }
 
@@ -87,12 +93,21 @@ function url_with($changes)
     return $path . ($params ? '?' . http_build_query($params) : '');
 }
 
+// Folder aplikasi di server, misalnya /spa (tanpa /admin di belakangnya).
+function app_folder()
+{
+    $folder = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+    if (substr($folder, -6) === '/admin') {
+        $folder = substr($folder, 0, -6);
+    }
+    return $folder;
+}
+
 // Alamat lengkap aplikasi, misalnya http://localhost/spa/rating.php
 function app_url($path)
 {
     $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    $folder = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
-    return ($https ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . $folder . '/' . $path;
+    return ($https ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . app_folder() . '/' . $path;
 }
 
 // ---------------------------------------------------------------------------
@@ -157,7 +172,7 @@ function badge($status)
 
 function source_label($source)
 {
-    $labels = ['walk_in' => 'Walk-in', 'whatsapp' => 'WhatsApp', 'phone' => 'Telepon', 'online' => 'Online'];
+    $labels = ['walk_in' => 'Walk-in', 'whatsapp' => 'WhatsApp', 'phone' => 'Telepon', 'online' => 'Website'];
     return $labels[$source] ?? $source;
 }
 

@@ -7,7 +7,8 @@ function start_session()
         return;
     }
 
-    $path = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+    // Satu session untuk seluruh aplikasi (website dan folder admin/)
+    $path = app_folder();
     session_name('spa_native_session');
     session_start([
         'use_strict_mode' => true,
@@ -75,10 +76,10 @@ function require_login($roles = [])
     if ($roles && !in_array($user['role'], $roles, true)) {
         http_response_code(403);
         $title = 'Akses Ditolak';
-        require __DIR__ . '/../layout/header.php';
+        require __DIR__ . '/../admin/layout/header.php';
         echo '<div class="text-center py-20"><h2 class="text-2xl font-bold text-gray-400">403</h2>'
             . '<p class="text-gray-500 mt-2">Anda tidak memiliki akses ke halaman ini</p></div>';
-        require __DIR__ . '/../layout/footer.php';
+        require __DIR__ . '/../admin/layout/footer.php';
         exit;
     }
 

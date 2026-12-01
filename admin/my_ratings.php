@@ -1,17 +1,17 @@
 <?php
 require_once __DIR__ . '/../includes/init.php';
 
-$user = require_login(['therapist']);
-$therapistId = (int) $user['therapist_id'];
+$user = require_login(['mechanic']);
+$mechanicId = (int) $user['mechanic_id'];
 
-$average = therapist_average_rating($therapistId);
+$average = mechanic_average_rating($mechanicId);
 $result = paginate(
-    'SELECT ratings.*, customers.name AS customer_name, bookings.booking_code
+    'SELECT ratings.*, customers.name AS customer_name, orders.order_code
      FROM ratings
      LEFT JOIN customers ON customers.id = ratings.customer_id
-     LEFT JOIN bookings ON bookings.id = ratings.booking_id
-     WHERE ratings.therapist_id = ?',
-    [$therapistId],
+     LEFT JOIN orders ON orders.id = ratings.order_id
+     WHERE ratings.mechanic_id = ?',
+    [$mechanicId],
     'rated_at DESC',
     get_param('page') ?? 1,
     20
@@ -40,7 +40,7 @@ require __DIR__ . '/layout/header.php';
                     <div class="py-3">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-medium text-gray-800"><?= esc($r['customer_name'] ?? '-') ?></span>
-                            <span class="text-xs text-gray-400"><?= tanggal($r['rated_at']) ?> &middot; <?= esc($r['booking_code'] ?? '') ?></span>
+                            <span class="text-xs text-gray-400"><?= tanggal($r['rated_at']) ?> &middot; <?= esc($r['order_code'] ?? '') ?></span>
                         </div>
                         <?= stars($r['rating']) ?>
                         <?php if ($r['comment']): ?><p class="text-sm text-gray-600 mt-1"><?= esc($r['comment']) ?></p><?php endif; ?>

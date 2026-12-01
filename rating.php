@@ -3,19 +3,19 @@
 require_once __DIR__ . '/includes/init.php';
 
 $code = get_param('code') ?? '';
-$booking = $code !== '' ? fetch_one(booking_query() . ' AND bookings.booking_code = ? LIMIT 1', [$code]) : null;
+$order = $code !== '' ? fetch_one(order_query() . ' AND orders.order_code = ? LIMIT 1', [$code]) : null;
 
 $error = '';
 $success = false;
 
-if (!$booking) {
-    $error = 'Booking tidak ditemukan.';
-} elseif ($booking['status'] !== 'completed') {
-    $error = 'Rating hanya bisa diberikan untuk booking yang sudah selesai.';
-} elseif (fetch_one('SELECT id FROM ratings WHERE booking_id = ?', [$booking['id']])) {
-    $error = 'Booking ini sudah diberi rating. Terima kasih!';
-} elseif (empty($booking['therapist_id'])) {
-    $error = 'Booking ini belum memiliki terapis.';
+if (!$order) {
+    $error = 'Order tidak ditemukan.';
+} elseif ($order['status'] !== 'completed') {
+    $error = 'Rating hanya bisa diberikan untuk order yang sudah selesai.';
+} elseif (fetch_one('SELECT id FROM ratings WHERE order_id = ?', [$order['id']])) {
+    $error = 'Order ini sudah diberi rating. Terima kasih!';
+} elseif (empty($order['mechanic_id'])) {
+    $error = 'Order ini belum memiliki mekanik.';
 }
 
 // Jika ada $error di sini, form tidak ditampilkan
@@ -31,9 +31,9 @@ if (!$blocked && is_post()) {
         $error = 'Komentar maksimal 1000 karakter.';
     } else {
         $data = [
-            'booking_id' => $booking['id'],
-            'customer_id' => $booking['customer_id'],
-            'therapist_id' => $booking['therapist_id'],
+            'order_id' => $order['id'],
+            'customer_id' => $order['customer_id'],
+            'mechanic_id' => $order['mechanic_id'],
             'rating' => $rating,
             'comment' => $comment !== '' ? $comment : null,
             'rated_at' => now(),
@@ -41,9 +41,9 @@ if (!$blocked && is_post()) {
         $ratingId = db_insert('ratings', $data + ['created_at' => now(), 'updated_at' => now()]);
         log_audit('public_submit', 'ratings', $ratingId, null, $data);
 
-        $therapistUser = therapist_user($booking['therapist_id']);
-        if ($therapistUser) {
-            create_notification($therapistUser['id'], 'Rating Baru', "Anda mendapat rating {$rating} bintang untuk booking {$booking['booking_code']}.", 'rating', $booking['id']);
+        $mechanicUser = mechanic_user($order['mechanic_id']);
+        if ($mechanicUser) {
+            create_notification($mechanicUser['id'], 'Rating Baru', "Anda mendapat rating {$rating} bintang untuk order {$order['order_code']}.", 'rating', $order['id']);
         }
         $success = true;
     }
@@ -54,11 +54,11 @@ if (!$blocked && is_post()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beri Rating - Serena Spa</title>
+    <title>Beri Rating - <?= esc(APP_NAME) ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { theme: { extend: { colors: { primary: {
-            50: '#fafbea', 100: '#f0f2cc', 500: '#A4AA26', 600: '#8c911d', 700: '#717517'
+            50: '#fff4ef', 100: '#ffe4d8', 500: '#E4572E', 600: '#c8431f', 700: '#a3361a'
         } } } } }
     </script>
     <style>
@@ -78,17 +78,18 @@ if (!$blocked && is_post()) {
             <h2 class="text-xl font-bold text-gray-800 mb-2">Terima kasih!</h2>
             <p class="text-sm text-gray-500">Rating Anda sudah kami terima.</p>
         <?php elseif ($blocked): ?>
-            <h2 class="text-xl font-bold text-gray-800 mb-2">Serena Spa</h2>
+            <h2 class="text-xl font-bold text-gray-800 mb-2"><?= esc(APP_NAME) ?></h2>
             <p class="text-gray-600"><?= esc($error) ?></p>
         <?php else: ?>
             <h2 class="text-xl font-bold text-gray-800 mb-1">Bagaimana pengalaman Anda?</h2>
             <p class="text-sm text-gray-500 mb-6">Beri rating untuk layanan kami</p>
 
             <div class="bg-gray-50 rounded-xl p-4 mb-6 text-left space-y-2 text-sm">
-                <div class="flex justify-between"><span class="text-gray-500">Customer</span><span class="font-medium text-gray-800"><?= esc($booking['customer_name']) ?></span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Layanan</span><span class="font-medium text-gray-800"><?= esc($booking['service_names'] ?: $booking['service_name']) ?></span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Terapis</span><span class="font-medium text-gray-800"><?= esc($booking['therapist_name'] ?? '-') ?></span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Tanggal</span><span class="font-medium text-gray-800"><?= tanggal($booking['booking_date']) ?></span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Customer</span><span class="font-medium text-gray-800"><?= esc($order['customer_name']) ?></span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Unit</span><span class="font-medium text-gray-800"><?= esc($order['unit_name'] ?: '-') ?></span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Layanan</span><span class="font-medium text-gray-800"><?= esc($order['service_names'] ?: $order['service_name']) ?></span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Mekanik</span><span class="font-medium text-gray-800"><?= esc($order['mechanic_name'] ?? '-') ?></span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Tanggal</span><span class="font-medium text-gray-800"><?= tanggal($order['order_date']) ?></span></div>
             </div>
 
             <form method="post">

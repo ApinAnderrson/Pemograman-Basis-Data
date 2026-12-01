@@ -41,7 +41,7 @@ if (is_post()) {
             $_SESSION['user_id'] = $row['id'];
             $_SESSION['user_name'] = $row['full_name'];
             $_SESSION['user_role'] = $row['role'];
-            $_SESSION['therapist_id'] = $row['therapist_id'];
+            $_SESSION['mechanic_id'] = $row['mechanic_id'];
 
             db_update('users', ['last_login' => now(), 'updated_at' => now()], $row['id']);
             log_audit('login', 'users', $row['id']);
@@ -56,12 +56,12 @@ if (is_post()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - SPA Monitoring</title>
+    <title>Login - <?= esc(APP_NAME) ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { theme: { extend: { colors: { primary: {
-            50: '#fafbea', 100: '#f0f2cc', 200: '#e0e49a', 300: '#c9cf60', 400: '#b5bc3c',
-            500: '#A4AA26', 600: '#8c911d', 700: '#717517', 800: '#5a5d12', 900: '#44460e'
+            50: '#fff4ef', 100: '#ffe4d8', 200: '#fec5ad', 300: '#fb9e78', 400: '#f27548',
+            500: '#E4572E', 600: '#c8431f', 700: '#a3361a', 800: '#842e1b', 900: '#6b281a'
         } } } } }
     </script>
     <?php if ($recaptchaEnabled && $recaptchaSiteKey !== ''): ?>
@@ -71,8 +71,8 @@ if (is_post()) {
 <body class="min-h-screen flex items-center justify-center bg-primary-500 p-4">
     <div class="w-full max-w-md">
         <div class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-white">SPA Monitoring</h1>
-            <p class="text-white/70 mt-2">Sistem Manajemen Spa</p>
+            <h1 class="text-3xl font-bold text-white"><?= esc(APP_NAME) ?></h1>
+            <p class="text-white/70 mt-2">Sistem Bengkel Mobil-Mobilan</p>
         </div>
 
         <div class="bg-white rounded-2xl shadow-2xl p-8">

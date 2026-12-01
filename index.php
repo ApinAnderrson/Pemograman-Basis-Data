@@ -1,14 +1,14 @@
 <?php
-// Halaman depan: company profile Aruna Beauty & Spa.
-// Form booking di bawah dikirim ke booking.php dan langsung masuk ke database sistem spa.
+// Halaman depan: company profile bengkel mobil-mobilan.
+// Form order di bawah dikirim ke order.php dan langsung masuk ke database sistem bengkel.
 require_once __DIR__ . '/includes/init.php';
 require_once __DIR__ . '/config/website.php';
 require_once __DIR__ . '/includes/website_helpers.php';
 
 $waLink = 'https://wa.me/' . $site['whatsapp'];
 
-// Pilihan layanan untuk form booking, dikelompokkan per kategori
-$bookingServices = fetch_all(
+// Pilihan layanan untuk form order, dikelompokkan per kategori
+$orderServices = fetch_all(
     'SELECT services.id, services.name, services.duration_minutes, services.price, categories.name AS category_name
      FROM services
      LEFT JOIN categories ON categories.id = services.category_id
@@ -16,7 +16,7 @@ $bookingServices = fetch_all(
      ORDER BY categories.name, services.name'
 );
 $serviceGroups = [];
-foreach ($bookingServices as $service) {
+foreach ($orderServices as $service) {
     $serviceGroups[$service['category_name'] ?? 'Lainnya'][] = $service;
 }
 
@@ -33,7 +33,7 @@ if (count($testimonials) < 3) {
     $testimonials = array_merge($testimonials, array_slice($defaultTestimonials, 0, 3 - count($testimonials)));
 }
 
-$bookingStatus = get_param('booking');
+$orderStatus = get_param('order');
 ?>
 <!doctype html>
 <html lang="id" class="scroll-smooth">
@@ -49,7 +49,7 @@ $bookingStatus = get_param('booking');
   <!-- Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
   <!-- Tailwind (CDN untuk development — lihat README untuk versi production) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -58,20 +58,20 @@ $bookingStatus = get_param('booking');
       theme: {
         extend: {
           colors: {
-            cream:    '#F7F2EC',
-            sand:     '#EFE6DA',
-            linen:    '#F1E9DF',
-            clay:     '#8B5E3C',
-            cocoa:    '#4A3426',
-            espresso: '#2A211C',
-            muted:    '#6B5D53',
-            line:     '#DCCDBB',
+            cream:    '#F6F7F9',
+            sand:     '#E9ECF1',
+            linen:    '#EEF1F5',
+            clay:     '#E4572E',
+            cocoa:    '#2B3445',
+            espresso: '#161B26',
+            muted:    '#5B6475',
+            line:     '#D5DAE2',
           },
           fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            serif: ['Oswald', 'Impact', 'sans-serif'],
             sans:  ['"DM Sans"', 'system-ui', 'sans-serif'],
           },
-          boxShadow: { soft: '0 18px 40px rgba(74,52,38,.12)' },
+          boxShadow: { soft: '0 18px 40px rgba(22,27,38,.14)' },
         },
       },
     };
@@ -81,10 +81,10 @@ $bookingStatus = get_param('booking');
 <body class="bg-cream font-sans text-espresso antialiased overflow-x-hidden">
 
 <!-- ================= TOP BAR ================= -->
-<div class="hero-in bg-espresso text-[#EFE6DA] text-xs tracking-wider" data-from="down">
+<div class="hero-in bg-espresso text-[#E9ECF1] text-xs tracking-wider" data-from="down">
   <div class="max-w-7xl mx-auto px-5 md:px-8 flex flex-wrap items-center justify-between gap-3 min-h-10">
-    <span>SELF CARE HARI INI, HIDUP LEBIH CERAH ESOK HARI</span>
-    <a href="#booking" class="inline-flex items-center gap-1.5 py-2 hover:text-white">BOOKING SEKARANG <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
+    <span>MAINAN RUSAK? JANGAN DIBUANG, BAWA KE GARASI</span>
+    <a href="#order" class="inline-flex items-center gap-1.5 py-2 hover:text-white">ORDER SEKARANG <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
   </div>
 </div>
 
@@ -105,7 +105,7 @@ $bookingStatus = get_param('booking');
     <div class="flex items-center gap-1.5">
       <button class="hidden sm:inline-flex w-11 h-11 items-center justify-center rounded-full hover:bg-sand" aria-label="Cari"><?= icon('search') ?></button>
       <a href="admin/login.php" class="hidden sm:inline-flex w-11 h-11 items-center justify-center rounded-full hover:bg-sand" aria-label="Login staff" title="Login staff"><?= icon('user') ?></a>
-      <a href="#booking" class="hidden sm:inline-flex items-center gap-2.5 bg-espresso text-cream px-5 h-11 rounded-lg text-sm font-medium hover:bg-cocoa hover:-translate-y-0.5 transition">
+      <a href="#order" class="hidden sm:inline-flex items-center gap-2.5 bg-espresso text-cream px-5 h-11 rounded-lg text-sm font-medium hover:bg-cocoa hover:-translate-y-0.5 transition">
         <?= icon('calendar', 'w-4 h-4') ?> Book Now
       </a>
       <button id="menuBtn" class="lg:hidden inline-flex w-11 h-11 items-center justify-center rounded-full hover:bg-sand" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu"><?= icon('menu', 'w-6 h-6') ?></button>
@@ -118,7 +118,7 @@ $bookingStatus = get_param('booking');
       <?php foreach (['beranda' => 'Beranda', 'layanan' => 'Layanan', 'paket' => 'Paket', 'tentang' => 'Tentang', 'kontak' => 'Kontak'] as $id => $label): ?>
         <a href="#<?= $id ?>" class="py-3 border-b border-line/60"><?= $label ?></a>
       <?php endforeach; ?>
-      <a href="#booking" class="mt-4 inline-flex justify-center items-center gap-2 bg-espresso text-cream h-12 rounded-lg font-medium">Book Now</a>
+      <a href="#order" class="mt-4 inline-flex justify-center items-center gap-2 bg-espresso text-cream h-12 rounded-lg font-medium">Book Now</a>
     </div>
   </nav>
 </header>
@@ -129,31 +129,31 @@ $bookingStatus = get_param('booking');
 <section id="beranda" class="pt-6 pb-20">
   <div class="max-w-7xl mx-auto px-5 md:px-8 grid lg:grid-cols-2 gap-14 items-center">
     <div>
-      <p class="hero-in text-xs tracking-[.18em] uppercase text-clay" data-from="up" data-delay="200">Beauty · Wellness · Self Care</p>
+      <p class="hero-in text-xs tracking-[.18em] uppercase text-clay" data-from="up" data-delay="200">RC · Tamiya · Diecast</p>
       <h1 class="hero-in font-serif text-[52px] sm:text-7xl xl:text-[88px] leading-[1.02] mt-5" data-from="up" data-delay="350">
-        Rileks.<br>Bersinar.<br><em class="text-clay">Jadi Dirimu.</em>
+        Rusak?<br>Kami Perbaiki.<br><em class="text-clay">Ngebut Lagi.</em>
       </h1>
       <p class="hero-in text-muted text-[17px] leading-relaxed max-w-md mt-6" data-from="up" data-delay="550"><?= e($site['desc']) ?></p>
 
       <div class="hero-in flex flex-wrap items-center gap-5 mt-8" data-from="up" data-delay="700">
-        <a href="#booking" class="inline-flex items-center gap-2.5 bg-espresso text-cream px-6 h-12 rounded-lg text-sm font-medium hover:bg-cocoa hover:-translate-y-0.5 transition">
-          Book Appointment <?= icon('arrow', 'w-4 h-4') ?>
+        <a href="#order" class="inline-flex items-center gap-2.5 bg-espresso text-cream px-6 h-12 rounded-lg text-sm font-medium hover:bg-cocoa hover:-translate-y-0.5 transition">
+          Order Servis <?= icon('arrow', 'w-4 h-4') ?>
         </a>
         <a href="#cerita" class="inline-flex items-center gap-3 text-sm font-medium group">
           <span class="w-11 h-11 rounded-full border border-espresso inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition"><?= icon('play', 'w-3.5 h-3.5') ?></span>
-          Tonton Cerita Kami
+          Lihat Cara Kerja Kami
         </a>
       </div>
 
       <div class="hero-in flex items-center gap-3.5 mt-11" data-from="up" data-delay="850">
         <div class="flex">
-          <span class="w-11 h-11 rounded-full bg-[#D9C3AB] border-[3px] border-cream"></span>
-          <span class="w-11 h-11 rounded-full bg-[#C4A88C] border-[3px] border-cream -ml-3"></span>
-          <span class="w-11 h-11 rounded-full bg-[#A98A6E] border-[3px] border-cream -ml-3"></span>
+          <span class="w-11 h-11 rounded-full bg-[#C9D1DD] border-[3px] border-cream"></span>
+          <span class="w-11 h-11 rounded-full bg-[#AEB8C7] border-[3px] border-cream -ml-3"></span>
+          <span class="w-11 h-11 rounded-full bg-[#8D99AB] border-[3px] border-cream -ml-3"></span>
         </div>
         <div>
           <div class="font-serif text-2xl font-semibold"><?= $stats[0]['value'] . e($stats[0]['suffix']) ?></div>
-          <div class="text-muted text-sm">Klien Bahagia</div>
+          <div class="text-muted text-sm">Unit Diperbaiki</div>
         </div>
       </div>
     </div>
@@ -164,14 +164,14 @@ $bookingStatus = get_param('booking');
         <div class="hero-in relative h-[460px] sm:h-[560px] rounded-t-[300px] rounded-b-3xl overflow-hidden" data-from="arch" data-delay="300">
           <?php foreach ($heroSlides as $i => $s): ?>
             <div class="hero-slide absolute inset-0 <?= $i === 0 ? 'active' : '' ?>" data-slide="<?= $i ?>">
-              <?= img($s['img'], $s['label'], '', ['#D9C3AB', '#CBB197', '#BFA285'][$i % 3]) ?>
+              <?= img($s['img'], $s['label'], '', ['#C9D1DD', '#B7C1CF', '#A5B1C2'][$i % 3]) ?>
             </div>
           <?php endforeach; ?>
         </div>
         <div class="hero-in absolute -left-4 sm:-left-7 bottom-9" data-from="zoom" data-delay="1050">
           <div class="animate-float flex items-center gap-3.5 bg-white px-4 py-3.5 rounded-2xl shadow-soft">
-            <span class="w-10 h-10 rounded-full bg-linen text-clay inline-flex items-center justify-center"><?= icon('leaf') ?></span>
-            <span class="text-xs font-semibold tracking-wider leading-snug">NATURAL &amp;<br>SKIN SAFE</span>
+            <span class="w-10 h-10 rounded-full bg-linen text-clay inline-flex items-center justify-center"><?= icon('wrench') ?></span>
+            <span class="text-xs font-semibold tracking-wider leading-snug">GARANSI<br>SERVIS 7 HARI</span>
           </div>
         </div>
       </div>
@@ -184,7 +184,7 @@ $bookingStatus = get_param('booking');
         <?php foreach ($heroSlides as $i => $s): ?>
           <button class="hero-in thumb w-[76px] h-[76px] rounded-xl overflow-hidden ring-2 ring-offset-2 ring-offset-cream transition <?= $i === 0 ? 'ring-clay' : 'ring-transparent' ?>"
                   data-from="right" data-delay="<?= 700 + $i * 100 ?>" data-go="<?= $i ?>" aria-label="Tampilkan slide <?= $i + 1 ?>">
-            <?= img($s['img'], '', '', ['#D9C3AB', '#CBB197', '#BFA285'][$i % 3]) ?>
+            <?= img($s['img'], '', '', ['#C9D1DD', '#B7C1CF', '#A5B1C2'][$i % 3]) ?>
           </button>
         <?php endforeach; ?>
         <button id="nextSlide" class="hero-in w-11 h-11 rounded-full border border-line inline-flex items-center justify-center hover:bg-espresso hover:text-cream transition"
@@ -209,11 +209,11 @@ $bookingStatus = get_param('booking');
 <!-- ================= ABOUT ================= -->
 <section id="tentang" class="py-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8 grid md:grid-cols-2 lg:grid-cols-3 gap-12 items-center">
-    <div class="h-[400px] rounded-2xl overflow-hidden" data-animate="fade-left"><?= img('interior-01.jpg', 'Foto interior spa', '', '#DCC8B2') ?></div>
+    <div class="h-[400px] rounded-2xl overflow-hidden" data-animate="fade-left"><?= img('bengkel.jpg', 'Foto suasana bengkel', '', '#C9D1DD') ?></div>
     <div data-animate="fade-up" data-delay="120">
       <p class="text-xs tracking-[.18em] uppercase text-clay">Tentang Kami</p>
-      <h2 class="font-serif text-4xl leading-tight mt-3.5">Lebih dari Sekadar<br><em class="text-clay">Pengalaman Spa</em></h2>
-      <p class="text-muted leading-relaxed mt-5 mb-7">Di Aruna, kami percaya kecantikan adalah bentuk merawat diri. Terapis ahli, produk premium, dan suasana yang tenang kami hadirkan agar kamu tampil baik, merasa baik, dan menjadi versi dirimu yang paling percaya diri.</p>
+      <h2 class="font-serif text-4xl leading-tight mt-3.5">Bengkel Khusus<br><em class="text-clay">Mobil-Mobilan</em></h2>
+      <p class="text-muted leading-relaxed mt-5 mb-7">Di Garasi Mini RC, kami percaya setiap mainan punya cerita. Mobil RC kesayangan, Tamiya andalan lomba, sampai diecast koleksi lama kami perbaiki dengan teliti, pakai part yang tepat, dan selalu dijelaskan dulu sebelum dikerjakan.</p>
       <a href="#layanan" class="inline-flex items-center gap-2.5 bg-espresso text-cream px-6 h-12 rounded-lg text-sm font-medium hover:bg-cocoa transition">Selengkapnya <?= icon('arrow', 'w-4 h-4') ?></a>
     </div>
     <div class="grid grid-cols-2 gap-x-6 gap-y-7 md:col-span-2 lg:col-span-1 lg:border-l border-line lg:pl-8" data-animate="fade-right" data-delay="240">
@@ -231,16 +231,16 @@ $bookingStatus = get_param('booking');
 <section id="layanan" class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
     <div class="flex flex-wrap items-end justify-between gap-4 mb-8" data-animate="fade-up">
-      <div><h2 class="font-serif text-4xl">Jelajahi Layanan Kami</h2><p class="text-muted mt-2">Kecantikan. Relaksasi. Peremajaan.</p></div>
+      <div><h2 class="font-serif text-4xl">Layanan Servis Kami</h2><p class="text-muted mt-2">Perbaiki. Upgrade. Restorasi.</p></div>
       <a href="#layanan" class="inline-flex items-center gap-1.5 text-sm hover:text-clay">Lihat Semua <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
       <?php foreach ($services as $i => $s): ?>
         <article class="group bg-white rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
-          <div class="h-60 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($s['img'], $s['label'], '', ['#E2CFBA', '#D6BEA4', '#CDB296', '#E0CAB3'][$i % 4]) ?></div></div>
+          <div class="h-60 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($s['img'], $s['label'], '', ['#D3DAE4', '#C5CEDA', '#B8C2D0', '#CCD4DF'][$i % 4]) ?></div></div>
           <div class="p-5 flex items-center justify-between gap-3">
             <div><h3 class="font-semibold"><?= e($s['name']) ?></h3><p class="text-muted text-sm mt-1"><?= e($s['desc']) ?></p></div>
-            <a href="#booking" data-service="<?= e($s['name']) ?>" class="w-11 h-11 shrink-0 rounded-full border border-line inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition" aria-label="Booking <?= e($s['name']) ?>"><?= icon('arrow', 'w-4 h-4') ?></a>
+            <a href="#order" data-service="<?= e($s['name']) ?>" class="w-11 h-11 shrink-0 rounded-full border border-line inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition" aria-label="Order <?= e($s['name']) ?>"><?= icon('arrow', 'w-4 h-4') ?></a>
           </div>
         </article>
       <?php endforeach; ?>
@@ -253,15 +253,15 @@ $bookingStatus = get_param('booking');
   <div class="max-w-7xl mx-auto px-5 md:px-8">
     <div class="rounded-3xl overflow-hidden bg-cocoa text-cream grid md:grid-cols-2 min-h-[380px]" data-animate="zoom">
       <div class="p-10 md:p-14 flex flex-col justify-center">
-        <h2 class="font-serif text-4xl md:text-5xl leading-tight">Lebih Tenang,<br>Lebih Bersinar</h2>
-        <p class="text-[#E3D5C4] leading-relaxed max-w-sm mt-4 mb-7">Masuki dunia relaksasi dan peremajaan, dirancang agar kamu tampil dan merasa terbaik setiap hari.</p>
-        <div><a href="#booking" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Book Your Session <?= icon('arrow', 'w-4 h-4') ?></a></div>
+        <h2 class="font-serif text-4xl md:text-5xl leading-tight">Dari Meja Servis<br>Kembali ke Lintasan</h2>
+        <p class="text-[#C9D1DD] leading-relaxed max-w-sm mt-4 mb-7">Setiap unit dicek, dibongkar, diperbaiki, lalu dites jalan sebelum diserahkan kembali ke kamu.</p>
+        <div><a href="#order" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Order Servis <?= icon('arrow', 'w-4 h-4') ?></a></div>
       </div>
       <div class="relative min-h-[300px]">
-        <?= img('banner-video.jpg', 'Foto/video suasana spa', '', '#6B4E3A') ?>
+        <?= img('banner-video.jpg', 'Foto/video proses servis', '', '#2B3445') ?>
         <!-- Ganti href dengan link YouTube/Instagram video brand -->
         <a href="#" class="animate-pulse-ring absolute inset-0 m-auto w-[76px] h-[76px] rounded-full bg-white text-espresso inline-flex items-center justify-center" aria-label="Putar video"><?= icon('play', 'w-6 h-6') ?></a>
-        <div class="absolute right-8 top-1/2 -translate-y-1/2 flex flex-col gap-3.5 text-xs tracking-[.3em] text-[#F1E7DB] text-right"><span>RELAX</span><span>RENEW</span><span>REFRESH</span></div>
+        <div class="absolute right-8 top-1/2 -translate-y-1/2 flex flex-col gap-3.5 text-xs tracking-[.3em] text-[#E9ECF1] text-right"><span>CEK</span><span>PERBAIKI</span><span>TES JALAN</span></div>
       </div>
     </div>
   </div>
@@ -271,18 +271,18 @@ $bookingStatus = get_param('booking');
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
     <div class="flex flex-wrap items-end justify-between gap-4 mb-8" data-animate="fade-up">
-      <div><h2 class="font-serif text-4xl">Perawatan Terpopuler</h2><p class="text-muted mt-2">Disukai klien kami. Terbukti hasilnya.</p></div>
+      <div><h2 class="font-serif text-4xl">Servis Terpopuler</h2><p class="text-muted mt-2">Paling sering dipesan pelanggan kami.</p></div>
       <a href="#layanan" class="inline-flex items-center gap-1.5 text-sm hover:text-clay">Lihat Semua <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
       <?php foreach ($treatments as $i => $t): ?>
         <article class="group bg-white rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
-          <div class="h-48 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($t['img'], 'Foto ' . $t['name'], '', ['#E4D2BE', '#D8C0A6', '#CFB59A', '#E0CBB5'][$i % 4]) ?></div></div>
+          <div class="h-48 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($t['img'], 'Foto ' . $t['name'], '', ['#D3DAE4', '#C5CEDA', '#B8C2D0', '#CCD4DF'][$i % 4]) ?></div></div>
           <div class="p-5">
             <h3 class="font-semibold"><?= e($t['name']) ?></h3>
             <div class="flex items-center justify-between gap-2 mt-2.5">
               <span class="font-serif text-xl text-clay"><?= harga($t['price']) ?></span>
-              <a href="#booking" data-service="<?= e($t['name']) ?>" class="w-11 h-11 rounded-full border border-line inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition" aria-label="Booking <?= e($t['name']) ?>"><?= icon('arrow', 'w-4 h-4') ?></a>
+              <a href="#order" data-service="<?= e($t['name']) ?>" class="w-11 h-11 rounded-full border border-line inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition" aria-label="Order <?= e($t['name']) ?>"><?= icon('arrow', 'w-4 h-4') ?></a>
             </div>
             <p class="text-muted text-xs mt-1.5"><?= e($t['desc']) ?></p>
           </div>
@@ -295,15 +295,15 @@ $bookingStatus = get_param('booking');
 <!-- ================= NATURAL CARE ================= -->
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-5">
-    <div class="min-h-[320px] rounded-3xl overflow-hidden" data-animate="fade-left"><?= img('natural.jpg', 'Foto close-up wajah dengan daun', '', '#D3BBA0') ?></div>
-    <div class="rounded-3xl bg-[#EADCCB] p-10 md:p-12 flex flex-col justify-center" data-animate="fade-right" data-delay="120">
-      <h2 class="font-serif text-3xl md:text-4xl leading-tight tracking-wide">NATURAL CARE<br>REAL RESULTS</h2>
-      <p class="text-muted leading-relaxed mt-4 mb-6 max-w-sm">Kami menggunakan produk premium yang ramah kulit untuk hasil yang terlihat dan tahan lama.</p>
-      <div><a href="#paket" class="inline-flex items-center gap-2.5 bg-espresso text-cream px-6 h-12 rounded-lg text-sm font-medium hover:bg-cocoa transition">Lihat Produk Kami <?= icon('arrow', 'w-4 h-4') ?></a></div>
+    <div class="min-h-[320px] rounded-3xl overflow-hidden" data-animate="fade-left"><?= img('sparepart.jpg', 'Foto sparepart: dinamo, gear, bearing', '', '#B8C2D0') ?></div>
+    <div class="rounded-3xl bg-[#E1E6ED] p-10 md:p-12 flex flex-col justify-center" data-animate="fade-right" data-delay="120">
+      <h2 class="font-serif text-3xl md:text-4xl leading-tight tracking-wide">PART TEPAT<br>HASIL MANTAP</h2>
+      <p class="text-muted leading-relaxed mt-4 mb-6 max-w-sm">Dinamo, gear, bearing, baterai, sampai cat body tersedia di bengkel, jadi servis tidak perlu menunggu lama.</p>
+      <div><a href="#paket" class="inline-flex items-center gap-2.5 bg-espresso text-cream px-6 h-12 rounded-lg text-sm font-medium hover:bg-cocoa transition">Lihat Paket Servis <?= icon('arrow', 'w-4 h-4') ?></a></div>
       <div class="flex flex-wrap gap-5 mt-8 text-sm text-cocoa">
-        <span class="inline-flex items-center gap-2"><?= icon('shield', 'w-[18px] h-[18px]') ?>Paraben Free</span>
-        <span class="inline-flex items-center gap-2"><?= icon('heart', 'w-[18px] h-[18px]') ?>Cruelty Free</span>
-        <span class="inline-flex items-center gap-2"><?= icon('leaf', 'w-[18px] h-[18px]') ?>Dermatologist Tested</span>
+        <span class="inline-flex items-center gap-2"><?= icon('shield', 'w-[18px] h-[18px]') ?>Bergaransi</span>
+        <span class="inline-flex items-center gap-2"><?= icon('gear', 'w-[18px] h-[18px]') ?>Part Original</span>
+        <span class="inline-flex items-center gap-2"><?= icon('bolt', 'w-[18px] h-[18px]') ?>Tes Jalan Sebelum Diserahkan</span>
       </div>
     </div>
   </div>
@@ -312,7 +312,7 @@ $bookingStatus = get_param('booking');
 <!-- ================= WHY US ================= -->
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
-    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Kenapa Memilih Aruna?</h2><p class="text-muted mt-2">Karena kamu layak mendapatkan yang terbaik.</p></div>
+    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Kenapa Servis di Garasi Mini RC?</h2><p class="text-muted mt-2">Mainan kesayanganmu ditangani dengan serius.</p></div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
       <?php foreach ($whyUs as $i => $w): ?>
         <div class="bg-linen rounded-2xl p-6 flex gap-4 items-start hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
@@ -327,14 +327,14 @@ $bookingStatus = get_param('booking');
 <!-- ================= SPECIAL OFFER ================= -->
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
-    <div class="rounded-3xl overflow-hidden bg-[#5A4030] text-cream grid md:grid-cols-2 min-h-[340px]" data-animate="zoom">
+    <div class="rounded-3xl overflow-hidden bg-[#2B3445] text-cream grid md:grid-cols-2 min-h-[340px]" data-animate="zoom">
       <div class="p-10 md:p-14 flex flex-col justify-center">
-        <p class="text-sm tracking-[.14em] text-[#E3D5C4]">PENAWARAN SPESIAL</p>
-        <h2 class="font-serif text-4xl md:text-5xl leading-tight mt-3">Diskon <?= e($site['promo']) ?><br>Kunjungan Pertama</h2>
-        <p class="text-[#E3D5C4] leading-relaxed mt-4 mb-7 max-w-sm">Rasakan perawatan kecantikan dan spa premium dengan harga spesial.</p>
-        <div><a href="#booking" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Klaim Promo <?= icon('arrow', 'w-4 h-4') ?></a></div>
+        <p class="text-sm tracking-[.14em] text-[#C9D1DD]">PENAWARAN SPESIAL</p>
+        <h2 class="font-serif text-4xl md:text-5xl leading-tight mt-3">Diskon <?= e($site['promo']) ?><br>Servis Pertama</h2>
+        <p class="text-[#C9D1DD] leading-relaxed mt-4 mb-7 max-w-sm">Bawa mobil-mobilan kamu dan dapatkan potongan harga untuk servis pertama.</p>
+        <div><a href="#order" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Klaim Promo <?= icon('arrow', 'w-4 h-4') ?></a></div>
       </div>
-      <div class="min-h-[280px]"><?= img('promo.jpg', 'Foto klien berbaring saat pijat', '', '#7A5A44') ?></div>
+      <div class="min-h-[280px]"><?= img('promo.jpg', 'Foto pelanggan menerima RC selesai servis', '', '#3B4558') ?></div>
     </div>
   </div>
 </section>
@@ -342,13 +342,13 @@ $bookingStatus = get_param('booking');
 <!-- ================= TESTIMONIALS ================= -->
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
-    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Kata Klien Kami</h2><p class="text-muted mt-2">Orang nyata. Hasil nyata.</p></div>
+    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Kata Pelanggan Kami</h2><p class="text-muted mt-2">Mainan nyata. Hasil nyata.</p></div>
     <div class="grid md:grid-cols-3 gap-6">
       <?php foreach ($testimonials as $i => $t): ?>
         <figure class="bg-white rounded-2xl p-7 flex flex-col gap-5" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
           <blockquote class="text-cocoa leading-relaxed">“<?= e($t['text']) ?>”</blockquote>
           <figcaption class="flex items-center gap-3 mt-auto">
-            <span class="w-11 h-11 rounded-full bg-[#D9C3AB]"></span>
+            <span class="w-11 h-11 rounded-full bg-[#C9D1DD]"></span>
             <span>
               <span class="block font-semibold text-sm"><?= e($t['name']) ?></span>
               <span class="text-clay text-sm tracking-[2px]" aria-label="Rating <?= (int) $t['rating'] ?> dari 5"><?= str_repeat('★', (int) $t['rating']) ?></span>
@@ -363,21 +363,21 @@ $bookingStatus = get_param('booking');
 <!-- ================= PACKAGES ================= -->
 <section id="paket" class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
-    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Paket Spa Kami</h2><p class="text-muted mt-2">Pengalaman pilihan untuk relaksasi maksimal.</p></div>
+    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Paket Servis</h2><p class="text-muted mt-2">Lebih hemat untuk servis lengkap.</p></div>
     <div class="grid md:grid-cols-3 gap-6">
       <?php foreach ($packages as $i => $p): ?>
         <article class="group relative bg-white rounded-2xl overflow-hidden flex flex-col hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
           <?php if ($p['badge']): ?>
             <span class="absolute top-3.5 z-10 text-xs font-semibold px-3 py-1.5 rounded-full <?= $i === 2 ? 'right-3.5 bg-espresso text-cream' : 'left-3.5 bg-white text-espresso' ?>"><?= e($p['badge']) ?></span>
           <?php endif; ?>
-          <div class="h-52 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($p['img'], 'Foto paket ' . $p['name'], '', ['#E2CFBA', '#D6BEA4', '#CDB296'][$i % 3]) ?></div></div>
+          <div class="h-52 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($p['img'], 'Foto paket ' . $p['name'], '', ['#D3DAE4', '#C5CEDA', '#B8C2D0'][$i % 3]) ?></div></div>
           <div class="p-6 flex flex-col flex-1">
             <h3 class="font-semibold text-lg"><?= e($p['name']) ?></h3>
             <div class="font-serif text-3xl mt-1.5"><?= harga($p['price']) ?></div>
             <ul class="text-muted text-sm leading-8 list-disc pl-5 mt-4 mb-6">
               <?php foreach ($p['items'] as $it): ?><li><?= e($it) ?></li><?php endforeach; ?>
             </ul>
-            <a href="#booking" data-service="Paket <?= e($p['name']) ?>" class="mt-auto inline-flex justify-center items-center gap-2.5 bg-espresso text-cream h-12 rounded-lg text-sm font-medium hover:bg-cocoa transition">Book Now <?= icon('arrow', 'w-4 h-4') ?></a>
+            <a href="#order" data-service="Paket <?= e($p['name']) ?>" class="mt-auto inline-flex justify-center items-center gap-2.5 bg-espresso text-cream h-12 rounded-lg text-sm font-medium hover:bg-cocoa transition">Book Now <?= icon('arrow', 'w-4 h-4') ?></a>
           </div>
         </article>
       <?php endforeach; ?>
@@ -385,23 +385,26 @@ $bookingStatus = get_param('booking');
   </div>
 </section>
 
-<!-- ================= BOOKING ================= -->
-<section id="booking" class="pb-24 scroll-mt-24">
+<!-- ================= ORDER ================= -->
+<section id="order" class="pb-24 scroll-mt-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
-    <div class="rounded-3xl overflow-hidden bg-[#3D2B20] text-cream grid lg:grid-cols-2" data-animate="zoom">
+    <div class="rounded-3xl overflow-hidden bg-[#161B26] text-cream grid lg:grid-cols-2" data-animate="zoom">
       <div class="p-10 md:p-14 flex flex-col justify-center">
-        <h2 class="font-serif text-4xl md:text-[46px] leading-tight">Self Care Bukan Kemewahan,<br><em>Tapi Kebutuhan.</em></h2>
-        <p class="text-[#E3D5C4] mt-4">Ambil jeda. Kamu layak mendapatkannya. Isi form di samping, tim kami akan konfirmasi via WhatsApp.</p>
-        <p class="text-[#E3D5C4] text-sm mt-6"><?= e($site['hours']) ?></p>
+        <h2 class="font-serif text-4xl md:text-[46px] leading-tight">Mainan Rusak?<br><em>Order Servis Sekarang.</em></h2>
+        <p class="text-[#C9D1DD] mt-4">Isi form di samping, ceritakan kerusakannya. Tim kami akan konfirmasi jadwal dan perkiraan biaya lewat WhatsApp.</p>
+        <p class="text-[#C9D1DD] text-sm mt-6"><?= e($site['hours']) ?></p>
       </div>
 
-      <form id="bookingForm" action="booking.php" method="post" class="bg-cream text-espresso m-3 lg:m-4 rounded-2xl p-7 md:p-9 grid sm:grid-cols-2 gap-4" novalidate>
+      <form id="orderForm" action="order.php" method="post" class="bg-cream text-espresso m-3 lg:m-4 rounded-2xl p-7 md:p-9 grid sm:grid-cols-2 gap-4" novalidate>
         <?= csrf_field() ?>
         <!-- honeypot anti-spam: biarkan kosong -->
         <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off">
 
-        <label class="flex flex-col gap-1.5 text-sm font-medium sm:col-span-2">Nama lengkap
+        <label class="flex flex-col gap-1.5 text-sm font-medium">Nama lengkap
           <input name="name" required maxlength="80" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="Nama kamu">
+        </label>
+        <label class="flex flex-col gap-1.5 text-sm font-medium">Unit mobil-mobilan
+          <input name="unit_name" required maxlength="150" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="Misal: RC Traxxas Slash, Tamiya Avante">
         </label>
         <label class="flex flex-col gap-1.5 text-sm font-medium">No. WhatsApp
           <input name="phone" required inputmode="tel" maxlength="20" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="08xxxxxxxxxx">
@@ -424,20 +427,20 @@ $bookingStatus = get_param('booking');
         <label class="flex flex-col gap-1.5 text-sm font-medium">Jam
           <input type="time" name="time" required min="10:00" max="20:00" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay">
         </label>
-        <label class="flex flex-col gap-1.5 text-sm font-medium sm:col-span-2">Catatan (opsional)
-          <textarea name="note" rows="3" maxlength="500" class="rounded-lg border border-line bg-white px-4 py-3 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="Misal: kulit sensitif, ingin terapis perempuan"></textarea>
+        <label class="flex flex-col gap-1.5 text-sm font-medium sm:col-span-2">Keluhan / kerusakan
+          <textarea name="note" rows="3" maxlength="500" class="rounded-lg border border-line bg-white px-4 py-3 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="Ceritakan kerusakannya, misal: roda belakang tidak berputar, baterai cepat habis"></textarea>
         </label>
 
-        <?php if ($bookingStatus === 'success'): ?>
-          <div id="formMsg" class="sm:col-span-2 text-sm rounded-lg px-4 py-3 bg-[#E4EFE2] text-[#2F5A2B]" role="status">Booking terkirim! Tim kami akan menghubungi kamu lewat WhatsApp.</div>
-        <?php elseif ($bookingStatus === 'error'): ?>
-          <div id="formMsg" class="sm:col-span-2 text-sm rounded-lg px-4 py-3 bg-[#F6E1DC] text-[#8A2E1F]" role="status">Booking gagal dikirim. Periksa kembali isian form.</div>
+        <?php if ($orderStatus === 'success'): ?>
+          <div id="formMsg" class="sm:col-span-2 text-sm rounded-lg px-4 py-3 bg-[#E4EFE2] text-[#2F5A2B]" role="status">Order terkirim! Tim kami akan menghubungi kamu lewat WhatsApp.</div>
+        <?php elseif ($orderStatus === 'error'): ?>
+          <div id="formMsg" class="sm:col-span-2 text-sm rounded-lg px-4 py-3 bg-[#F6E1DC] text-[#8A2E1F]" role="status">Order gagal dikirim. Periksa kembali isian form.</div>
         <?php else: ?>
           <div id="formMsg" class="sm:col-span-2 text-sm hidden" role="status" aria-live="polite"></div>
         <?php endif; ?>
 
         <button type="submit" class="sm:col-span-2 inline-flex justify-center items-center gap-2.5 bg-espresso text-cream h-12 rounded-lg font-medium hover:bg-cocoa transition disabled:opacity-60">
-          <span class="btn-label">Kirim Booking</span> <?= icon('arrow', 'w-4 h-4') ?>
+          <span class="btn-label">Kirim Order</span> <?= icon('arrow', 'w-4 h-4') ?>
         </button>
       </form>
     </div>
@@ -447,11 +450,11 @@ $bookingStatus = get_param('booking');
 <!-- ================= BLOG ================= -->
 <section id="blog" class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
-    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Tips Kecantikan &amp; Wellness</h2><p class="text-muted mt-2">Inspirasi untuk dirimu yang lebih sehat dan bahagia.</p></div>
+    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Tips Perawatan Mobil-Mobilan</h2><p class="text-muted mt-2">Supaya mainan kamu awet dan tetap kencang.</p></div>
     <div class="grid md:grid-cols-3 gap-6">
       <?php foreach ($posts as $i => $p): ?>
         <a href="<?= e($p['url']) ?>" class="group block bg-white rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
-          <div class="h-52 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($p['img'], 'Foto artikel', '', ['#E4D2BE', '#D8C0A6', '#E0CBB5'][$i % 3]) ?></div></div>
+          <div class="h-52 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($p['img'], 'Foto artikel', '', ['#D3DAE4', '#C5CEDA', '#CCD4DF'][$i % 3]) ?></div></div>
           <div class="p-5"><h3 class="font-semibold leading-snug group-hover:text-clay transition-colors"><?= e($p['title']) ?></h3><p class="text-muted text-xs mt-2"><?= e($p['date']) ?></p></div>
         </a>
       <?php endforeach; ?>
@@ -468,7 +471,7 @@ $bookingStatus = get_param('booking');
       <div>
         <div class="font-serif text-[26px] tracking-wider"><?= e($site['name']) ?></div>
         <div class="text-[10px] tracking-[.32em] text-muted mt-1"><?= e($site['tagline']) ?></div>
-        <p class="text-muted text-sm leading-relaxed my-4">Beauty. Wellness. Self Care.<br>Karena dirimu yang bahagia adalah dirimu yang paling cantik.</p>
+        <p class="text-muted text-sm leading-relaxed my-4">Bengkel servis RC, Tamiya, dan diecast.<br>Rusak sedikit atau parah, kami bantu perbaiki.</p>
         <p class="text-muted text-sm leading-relaxed mb-4"><?= e($site['address']) ?><br><?= e($site['hours']) ?></p>
         <div class="flex gap-1.5">
           <a href="<?= e($site['instagram']) ?>" target="_blank" rel="noopener" class="w-11 h-11 rounded-full border border-line inline-flex items-center justify-center hover:bg-espresso hover:text-cream transition" aria-label="Instagram"><?= icon('instagram', 'w-[18px] h-[18px]') ?></a>
@@ -478,9 +481,9 @@ $bookingStatus = get_param('booking');
       </div>
       <?php
       $footerCols = [
-          'Layanan'    => ['Facial Treatment' => '#layanan', 'Massage Therapy' => '#layanan', 'Body Treatment' => '#layanan', 'Nail Care' => '#layanan', 'Paket' => '#paket'],
+          'Layanan'    => ['Servis RC' => '#layanan', 'Tamiya & Mini 4WD' => '#layanan', 'Body & Cat' => '#layanan', 'Restorasi Diecast' => '#layanan', 'Paket' => '#paket'],
           'Perusahaan' => ['Tentang Kami' => '#tentang', 'Tim Kami' => '#tentang', 'Blog' => '#blog', 'Kontak' => '#kontak', 'Karier' => '#kontak'],
-          'Bantuan'    => ['FAQ' => '#kontak', 'Booking' => '#booking', 'Pembatalan' => '#kontak', 'Kebijakan Privasi' => '#kontak', 'Syarat Layanan' => '#kontak'],
+          'Bantuan'    => ['FAQ' => '#kontak', 'Order' => '#order', 'Pembatalan' => '#kontak', 'Kebijakan Privasi' => '#kontak', 'Syarat Layanan' => '#kontak'],
       ];
       foreach ($footerCols as $title => $links): ?>
         <nav aria-label="<?= e($title) ?>">
@@ -492,8 +495,8 @@ $bookingStatus = get_param('booking');
       <?php endforeach; ?>
     </div>
     <div class="flex flex-wrap justify-between gap-3 border-t border-line mt-12 pt-6 text-xs text-muted">
-      <span>© <?= date('Y') ?> <?= e(ucfirst(strtolower($site['name']))) ?> Beauty &amp; Spa. All rights reserved.</span>
-      <span class="tracking-[.14em] text-espresso">A BRIGHTER YOU, EVERYDAY.</span>
+      <span>© <?= date('Y') ?> <?= e(APP_NAME) ?> · Bengkel Mobil-Mobilan. All rights reserved.</span>
+      <span class="tracking-[.14em] text-espresso">DARI GARASI KEMBALI KE LINTASAN.</span>
     </div>
   </div>
 </footer>

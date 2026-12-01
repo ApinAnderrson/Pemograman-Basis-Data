@@ -4,23 +4,23 @@ require_once __DIR__ . '/../includes/init.php';
 require_login(['owner']);
 
 $id = (int) (get_param('id') ?? 0);
-$therapist = fetch_one('SELECT * FROM therapists WHERE id = ? AND deleted_at IS NULL', [$id]);
-if (!$therapist) {
-    set_flash('Terapis tidak ditemukan.', 'error');
-    redirect('therapists.php');
+$mechanic = fetch_one('SELECT * FROM mechanics WHERE id = ? AND deleted_at IS NULL', [$id]);
+if (!$mechanic) {
+    set_flash('Mekanik tidak ditemukan.', 'error');
+    redirect('mechanics.php');
 }
 
 if (is_post()) {
     $day = (int) post('day_of_week');
-    $existing = fetch_one('SELECT * FROM therapist_schedules WHERE therapist_id = ? AND day_of_week = ?', [$id, $day]);
+    $existing = fetch_one('SELECT * FROM mechanic_schedules WHERE mechanic_id = ? AND day_of_week = ?', [$id, $day]);
 
     if (post('action') === 'delete') {
         if ($existing) {
-            db_query('DELETE FROM therapist_schedules WHERE id = ?', [$existing['id']]);
-            log_audit('delete', 'therapist_schedules', $existing['id'], $existing, null);
+            db_query('DELETE FROM mechanic_schedules WHERE id = ?', [$existing['id']]);
+            log_audit('delete', 'mechanic_schedules', $existing['id'], $existing, null);
         }
         set_flash('Jadwal ' . day_name($day) . ' berhasil dihapus.');
-        redirect('therapist_schedule.php?id=' . $id);
+        redirect('mechanic_schedule.php?id=' . $id);
     }
 
     $data = [
@@ -38,30 +38,30 @@ if (is_post()) {
     } elseif ($data['start_time'] >= $data['end_time']) {
         set_flash('Jam selesai harus setelah jam mulai.', 'error');
     } elseif ($existing) {
-        db_update('therapist_schedules', $data + ['updated_at' => now()], $existing['id']);
-        log_audit('update', 'therapist_schedules', $existing['id'], $existing, $data);
+        db_update('mechanic_schedules', $data + ['updated_at' => now()], $existing['id']);
+        log_audit('update', 'mechanic_schedules', $existing['id'], $existing, $data);
         set_flash('Jadwal ' . day_name($day) . ' berhasil diperbarui.');
     } else {
-        $data += ['therapist_id' => $id, 'day_of_week' => $day];
-        $newId = db_insert('therapist_schedules', $data + ['created_at' => now(), 'updated_at' => now()]);
-        log_audit('create', 'therapist_schedules', $newId, null, $data);
+        $data += ['mechanic_id' => $id, 'day_of_week' => $day];
+        $newId = db_insert('mechanic_schedules', $data + ['created_at' => now(), 'updated_at' => now()]);
+        log_audit('create', 'mechanic_schedules', $newId, null, $data);
         set_flash('Jadwal ' . day_name($day) . ' berhasil ditambahkan.');
     }
-    redirect('therapist_schedule.php?id=' . $id);
+    redirect('mechanic_schedule.php?id=' . $id);
 }
 
 $schedules = [];
-foreach (fetch_all('SELECT * FROM therapist_schedules WHERE therapist_id = ?', [$id]) as $row) {
+foreach (fetch_all('SELECT * FROM mechanic_schedules WHERE mechanic_id = ?', [$id]) as $row) {
     $schedules[$row['day_of_week']] = $row;
 }
 
-$title = 'Jadwal Terapis';
+$title = 'Jadwal Mekanik';
 require __DIR__ . '/layout/header.php';
 ?>
 
 <div class="mb-6">
-    <a href="therapist_detail.php?id=<?= $id ?>" class="text-sm text-gray-500 hover:text-gray-700">&larr; <?= esc($therapist['name']) ?></a>
-    <h1 class="text-2xl font-bold text-gray-800 mt-2">Jadwal <?= esc($therapist['name']) ?></h1>
+    <a href="mechanic_detail.php?id=<?= $id ?>" class="text-sm text-gray-500 hover:text-gray-700">&larr; <?= esc($mechanic['name']) ?></a>
+    <h1 class="text-2xl font-bold text-gray-800 mt-2">Jadwal <?= esc($mechanic['name']) ?></h1>
     <p class="text-sm text-gray-500 mt-1">Kelola jadwal kerja mingguan</p>
 </div>
 

@@ -7,11 +7,11 @@ require_login(['owner']);
 
 $format = get_param('format') ?? 'pdf';
 $report = get_param('report') ?? 'revenue';
-if ($report === 'therapist-performance') {
-    $report = 'therapist';
+if ($report === 'mechanic-performance') {
+    $report = 'mechanic';
 }
 
-if (!in_array($format, ['pdf', 'excel']) || !in_array($report, ['revenue', 'transactions', 'therapist'])) {
+if (!in_array($format, ['pdf', 'excel']) || !in_array($report, ['revenue', 'transactions', 'mechanic'])) {
     die('Jenis laporan tidak valid.');
 }
 
@@ -46,13 +46,13 @@ function transaction_data($startDate, $endDate)
 {
     return fetch_all(
         "SELECT transactions.transaction_code, transactions.paid_at, customers.name AS customer_name,
-                services.name AS service_name, therapists.name AS therapist_name,
+                services.name AS service_name, mechanics.name AS mechanic_name,
                 transactions.total_amount, transactions.payment_method, transactions.payment_status,
                 transactions.tax_amount, transactions.commission_amount, transactions.net_revenue
          FROM transactions
          LEFT JOIN customers ON customers.id = transactions.customer_id
          LEFT JOIN services ON services.id = transactions.service_id
-         LEFT JOIN therapists ON therapists.id = transactions.therapist_id
+         LEFT JOIN mechanics ON mechanics.id = transactions.mechanic_id
          WHERE transactions.deleted_at IS NULL
            AND DATE(transactions.paid_at) >= ? AND DATE(transactions.paid_at) <= ?
          ORDER BY transactions.paid_at DESC",
@@ -60,31 +60,31 @@ function transaction_data($startDate, $endDate)
     );
 }
 
-function therapist_data($startDate, $endDate)
+function mechanic_data($startDate, $endDate)
 {
     $result = [];
-    foreach (fetch_all('SELECT id, name FROM therapists WHERE deleted_at IS NULL') as $t) {
-        $bookings = fetch_one(
+    foreach (fetch_all('SELECT id, name FROM mechanics WHERE deleted_at IS NULL') as $t) {
+        $orders = fetch_one(
             "SELECT COUNT(*) AS completed, COALESCE(SUM(s.duration_minutes), 0) AS total_minutes
-             FROM bookings b
+             FROM orders b
              LEFT JOIN services s ON s.id = b.service_id
-             WHERE b.therapist_id = ? AND b.status = 'completed' AND b.deleted_at IS NULL
-               AND b.booking_date >= ? AND b.booking_date <= ?",
+             WHERE b.mechanic_id = ? AND b.status = 'completed' AND b.deleted_at IS NULL
+               AND b.order_date >= ? AND b.order_date <= ?",
             [$t['id'], $startDate, $endDate]
         );
         $revenue = fetch_one(
             "SELECT COALESCE(SUM(total_amount), 0) AS revenue, COALESCE(SUM(commission_amount), 0) AS commission,
                     COALESCE(SUM(tax_amount), 0) AS tax
              FROM transactions
-             WHERE therapist_id = ? AND payment_status = 'paid' AND deleted_at IS NULL
+             WHERE mechanic_id = ? AND payment_status = 'paid' AND deleted_at IS NULL
                AND DATE(paid_at) >= ? AND DATE(paid_at) <= ?",
             [$t['id'], $startDate, $endDate]
         );
 
         $result[] = [
             'name' => $t['name'],
-            'services_handled' => (int) $bookings['completed'],
-            'hours_worked' => round((float) $bookings['total_minutes'] / 60, 2),
+            'services_handled' => (int) $orders['completed'],
+            'hours_worked' => round((float) $orders['total_minutes'] / 60, 2),
             'revenue' => (float) $revenue['revenue'],
             'commission' => (float) $revenue['commission'],
             'tax' => (float) $revenue['tax'],
@@ -109,22 +109,22 @@ if ($report === 'revenue') {
 } elseif ($report === 'transactions') {
     $title = 'Laporan Transaksi';
     $color = '#2196F3';
-    $headers = ['Kode', 'Tanggal', 'Pelanggan', 'Layanan', 'Terapis', 'Total', 'Pajak', 'Metode', 'Status'];
-    $excelHeaders = ['Kode', 'Tanggal', 'Pelanggan', 'Layanan', 'Terapis', 'Total', 'Pajak', 'Metode Pembayaran', 'Status'];
+    $headers = ['Kode', 'Tanggal', 'Pelanggan', 'Layanan', 'Mekanik', 'Total', 'Pajak', 'Metode', 'Status'];
+    $excelHeaders = ['Kode', 'Tanggal', 'Pelanggan', 'Layanan', 'Mekanik', 'Total', 'Pajak', 'Metode Pembayaran', 'Status'];
     $rows = [];
     foreach (transaction_data($startDate, $endDate) as $row) {
         $rows[] = [
             $row['transaction_code'], $row['paid_at'], (string) $row['customer_name'], (string) $row['service_name'],
-            (string) $row['therapist_name'], $row['total_amount'], $row['tax_amount'], $row['payment_method'], $row['payment_status'],
+            (string) $row['mechanic_name'], $row['total_amount'], $row['tax_amount'], $row['payment_method'], $row['payment_status'],
         ];
     }
 } else {
-    $title = 'Laporan Kinerja Terapis';
+    $title = 'Laporan Kinerja Mekanik';
     $color = '#FF9800';
-    $headers = ['Nama Terapis', 'Layanan Ditangani', 'Jam Kerja', 'Revenue', 'Pajak', 'Komisi'];
+    $headers = ['Nama Mekanik', 'Layanan Ditangani', 'Jam Kerja', 'Revenue', 'Pajak', 'Komisi'];
     $excelHeaders = $headers;
     $rows = [];
-    foreach (therapist_data($startDate, $endDate) as $row) {
+    foreach (mechanic_data($startDate, $endDate) as $row) {
         $rows[] = [(string) $row['name'], $row['services_handled'], $row['hours_worked'], $row['revenue'], $row['tax'], $row['commission']];
     }
 }
@@ -142,9 +142,9 @@ if ($format === 'pdf') {
         foreach ($row as $col => $value) {
             if ($report === 'revenue' && $col === 1) {
                 $html .= '<td>' . number_format($value) . '</td>';
-            } elseif (($report === 'revenue' && $col >= 2) || ($report === 'transactions' && in_array($col, [5, 6])) || ($report === 'therapist' && $col >= 3)) {
+            } elseif (($report === 'revenue' && $col >= 2) || ($report === 'transactions' && in_array($col, [5, 6])) || ($report === 'mechanic' && $col >= 3)) {
                 $html .= '<td>' . rupiah($value) . '</td>';
-            } elseif ($report === 'therapist' && $col === 2) {
+            } elseif ($report === 'mechanic' && $col === 2) {
                 $html .= '<td>' . $value . ' jam</td>';
             } else {
                 $html .= '<td>' . esc($value) . '</td>';
@@ -211,7 +211,7 @@ foreach ($rows as $row) {
     foreach ($row as $i => $value) {
         $cell = $columns[$i] . $rowNumber;
         // Teks nama ditulis sebagai string supaya tidak dibaca sebagai rumus
-        $isText = ($report === 'transactions' && in_array($i, [2, 3, 4])) || ($report === 'therapist' && $i === 0);
+        $isText = ($report === 'transactions' && in_array($i, [2, 3, 4])) || ($report === 'mechanic' && $i === 0);
         if ($isText) {
             $sheet->setCellValueExplicit($cell, $value, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
         } else {

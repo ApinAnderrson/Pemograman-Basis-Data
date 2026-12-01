@@ -7,14 +7,14 @@ require_login(['owner']);
 if (is_post() && post('action') === 'delete') {
     $id = (int) post('id');
     $service = fetch_one('SELECT * FROM services WHERE id = ? AND deleted_at IS NULL', [$id]);
-    $bookingCount = (int) fetch_value('SELECT COUNT(*) FROM bookings WHERE service_id = ? AND deleted_at IS NULL', [$id]);
-    $bookingServiceCount = (int) fetch_value('SELECT COUNT(*) FROM booking_services WHERE service_id = ?', [$id]);
+    $orderCount = (int) fetch_value('SELECT COUNT(*) FROM orders WHERE service_id = ? AND deleted_at IS NULL', [$id]);
+    $orderServiceCount = (int) fetch_value('SELECT COUNT(*) FROM order_services WHERE service_id = ?', [$id]);
     $transactionCount = (int) fetch_value('SELECT COUNT(*) FROM transactions WHERE service_id = ? AND deleted_at IS NULL', [$id]);
 
     if (!$service) {
         set_flash('Layanan tidak ditemukan.', 'error');
-    } elseif ($bookingCount > 0 || $bookingServiceCount > 0) {
-        set_flash('Layanan tidak dapat dihapus karena masih digunakan oleh ' . max($bookingCount, $bookingServiceCount) . ' booking.', 'error');
+    } elseif ($orderCount > 0 || $orderServiceCount > 0) {
+        set_flash('Layanan tidak dapat dihapus karena masih digunakan oleh ' . max($orderCount, $orderServiceCount) . ' order.', 'error');
     } elseif ($transactionCount > 0) {
         set_flash("Layanan tidak dapat dihapus karena masih digunakan oleh {$transactionCount} transaksi.", 'error');
     } else {
@@ -52,7 +52,7 @@ require __DIR__ . '/layout/header.php';
 <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div>
         <h1 class="text-xl md:text-2xl font-bold text-gray-800">Layanan</h1>
-        <p class="text-sm text-gray-500 mt-0.5">Kelola daftar layanan spa</p>
+        <p class="text-sm text-gray-500 mt-0.5">Kelola daftar layanan servis</p>
     </div>
     <a href="service_form.php" class="inline-flex items-center justify-center bg-primary-600 hover:bg-primary-700 text-white font-medium py-2.5 px-5 rounded-xl text-sm">+ Tambah Layanan</a>
 </div>

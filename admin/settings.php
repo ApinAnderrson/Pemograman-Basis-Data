@@ -91,12 +91,12 @@ require __DIR__ . '/layout/header.php';
     </div>
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
-        <h3 class="text-base font-semibold text-gray-800">Komisi Default Terapis</h3>
+        <h3 class="text-base font-semibold text-gray-800">Komisi Default Mekanik</h3>
         <div class="max-w-xs">
             <label class="block text-sm font-medium text-gray-700 mb-1">Komisi (%)</label>
             <input type="number" step="0.01" min="0" max="100" name="default_commission_rate" value="<?= esc($settings['default_commission_rate']) ?>" placeholder="0" class="<?= $inputClass ?>">
             <?= field_error($errors, 'default_commission_rate') ?>
-            <p class="text-xs text-gray-400 mt-1">Dipakai untuk terapis baru yang komisinya dikosongkan.</p>
+            <p class="text-xs text-gray-400 mt-1">Dipakai untuk mekanik baru yang komisinya dikosongkan.</p>
         </div>
     </div>
 

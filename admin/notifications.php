@@ -10,12 +10,12 @@ if (is_post()) {
         redirect('notifications.php');
     }
 
-    // Tandai satu notifikasi dibaca, lalu buka booking terkait jika ada
+    // Tandai satu notifikasi dibaca, lalu buka order terkait jika ada
     $notification = fetch_one('SELECT * FROM notifications WHERE id = ? AND user_id = ?', [(int) post('id'), $user['id']]);
     if ($notification) {
         db_query('UPDATE notifications SET is_read = 1 WHERE id = ?', [$notification['id']]);
-        if ($notification['type'] === 'booking' && $notification['reference_id']) {
-            redirect('booking_detail.php?id=' . $notification['reference_id']);
+        if ($notification['type'] === 'order' && $notification['reference_id']) {
+            redirect('order_detail.php?id=' . $notification['reference_id']);
         }
     }
     redirect('notifications.php');

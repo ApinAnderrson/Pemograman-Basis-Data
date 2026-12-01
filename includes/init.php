@@ -5,6 +5,9 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 date_default_timezone_set('Asia/Jakarta');
 
+// Nama bengkel. Tampil di panel admin, struk, pesan WhatsApp, dan website.
+define('APP_NAME', 'Garasi Mini RC');
+
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/validation.php';
 require_once __DIR__ . '/auth.php';
@@ -20,8 +23,6 @@ set_exception_handler(function ($e) {
 
     if ($e instanceof InvalidArgumentException) {
         $message = $e->getMessage();
-    } elseif ($e instanceof PDOException && strpos($e->getMessage(), "'created_by' cannot be null") !== false) {
-        $message = 'Database masih versi lama. Jalankan database/update_booking_website.sql di phpMyAdmin supaya booking dari website bisa disimpan.';
     } elseif ($e instanceof PDOException && $e->getCode() === '23000') {
         $message = 'Data duplikat atau masih terkait dengan data lain.';
     } elseif ($e instanceof PDOException) {
@@ -30,11 +31,11 @@ set_exception_handler(function ($e) {
         if ($code == 2002) {
             $message = 'Tidak bisa terhubung ke MySQL. Pastikan MySQL sudah di-Start di XAMPP dan port di config/database.php sama dengan port MySQL (biasanya 3306).';
         } elseif ($code == 1049 || $code == 1044) {
-            $message = 'Database belum ada (atau user MySQL tidak punya akses). Buat database "smpdb" di phpMyAdmin lalu impor database/smpdb.sql.';
+            $message = 'Database belum ada (atau user MySQL tidak punya akses). Buat database "bengkel_rc" di phpMyAdmin lalu impor database/bengkel_rc.sql.';
         } elseif ($code == 1045) {
             $message = 'Username atau password MySQL salah. Periksa config/database.php.';
         } elseif ($code == 1146 || $code == 1054) {
-            $message = 'Tabel database belum lengkap. Impor database/smpdb.sql, atau jalankan database/update_booking_website.sql untuk database lama.';
+            $message = 'Tabel database belum ada atau masih versi lama (spa). Buat database baru lalu impor database/bengkel_rc.sql.';
         } else {
             $message = 'Database gagal diakses. Periksa config/database.php dan pastikan MySQL berjalan.';
         }
@@ -44,7 +45,7 @@ set_exception_handler(function ($e) {
 
     http_response_code(500);
 
-    // Form booking website mengirim lewat fetch dan menunggu JSON
+    // Form order website mengirim lewat fetch dan menunggu JSON
     if (strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode(['ok' => false, 'message' => $message]);

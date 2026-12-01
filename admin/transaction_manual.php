@@ -1,14 +1,14 @@
 <?php
-// Pembayaran: dari booking (?booking_id=..) atau transaksi manual tanpa booking.
+// Pembayaran: dari order (?order_id=..) atau transaksi manual tanpa order.
 require_once __DIR__ . '/../includes/init.php';
 
 $user = require_login(['owner', 'staff']);
 
-$bookingId = (int) (get_param('booking_id') ?? 0);
-$booking = $bookingId ? find_booking($bookingId) : null;
-if ($bookingId && !$booking) {
-    set_flash('Booking tidak ditemukan.', 'error');
-    redirect('bookings.php');
+$orderId = (int) (get_param('order_id') ?? 0);
+$order = $orderId ? find_order($orderId) : null;
+if ($orderId && !$order) {
+    set_flash('Order tidak ditemukan.', 'error');
+    redirect('orders.php');
 }
 
 $taxEnabled = get_setting('tax_enabled', '0') === '1';
@@ -17,14 +17,14 @@ $taxLabel = get_setting('tax_label', 'Pajak');
 
 $customers = fetch_all('SELECT id, name, phone FROM customers WHERE deleted_at IS NULL ORDER BY name');
 $services = fetch_all('SELECT id, name, price FROM services WHERE deleted_at IS NULL AND is_active = 1 ORDER BY name');
-$therapists = fetch_all("SELECT id, name FROM therapists WHERE deleted_at IS NULL AND status = 'active' ORDER BY name");
+$mechanics = fetch_all("SELECT id, name FROM mechanics WHERE deleted_at IS NULL AND status = 'active' ORDER BY name");
 
-$subtotal = $booking ? (float) ($booking['service_ids'] ? $booking['total_price'] : $booking['service_price']) : 0;
+$subtotal = $order ? (float) ($order['service_ids'] ? $order['total_price'] : $order['service_price']) : 0;
 $error = '';
 $data = [
     'customer_id' => '',
     'service_id' => '',
-    'therapist_id' => '',
+    'mechanic_id' => '',
     'subtotal' => '',
     'discount' => '0',
     'paid_amount' => '',
@@ -35,7 +35,7 @@ if (is_post()) {
     $data = array_merge($data, [
         'customer_id' => post('customer_id'),
         'service_id' => post('service_id'),
-        'therapist_id' => post('therapist_id'),
+        'mechanic_id' => post('mechanic_id'),
         'subtotal' => post('subtotal'),
         'discount' => post('discount', '0') ?: '0',
         'paid_amount' => post('paid_amount'),
@@ -47,11 +47,11 @@ if (is_post()) {
         'paid_amount' => 'required|decimal|greater_than_equal_to[0]',
         'payment_method' => 'required|in_list[cash,transfer,qris,card,other]',
     ];
-    if (!$booking) {
+    if (!$order) {
         $rules += [
             'customer_id' => 'required|is_natural_no_zero',
             'service_id' => 'required|is_natural_no_zero',
-            'therapist_id' => 'permit_empty|is_natural_no_zero',
+            'mechanic_id' => 'permit_empty|is_natural_no_zero',
             'subtotal' => 'required|decimal|greater_than_equal_to[0]',
         ];
     }
@@ -59,23 +59,23 @@ if (is_post()) {
 
     if ($errors) {
         $error = 'Periksa kembali isian form: ' . implode(' ', $errors);
-    } elseif ($booking && $booking['status'] !== 'awaiting_payment') {
-        $error = 'Booking ini tidak bisa dibayar (status: ' . status_label($booking['status']) . ').';
-    } elseif ($booking && fetch_one('SELECT id FROM transactions WHERE booking_id = ? AND deleted_at IS NULL', [$booking['id']])) {
-        $error = 'Transaksi untuk booking ini sudah ada.';
+    } elseif ($order && $order['status'] !== 'awaiting_payment') {
+        $error = 'Order ini tidak bisa dibayar (status: ' . status_label($order['status']) . ').';
+    } elseif ($order && fetch_one('SELECT id FROM transactions WHERE order_id = ? AND deleted_at IS NULL', [$order['id']])) {
+        $error = 'Transaksi untuk order ini sudah ada.';
     } else {
-        if ($booking) {
-            $customerId = $booking['customer_id'];
-            $serviceId = $booking['service_id'];
-            $therapistId = $booking['therapist_id'];
+        if ($order) {
+            $customerId = $order['customer_id'];
+            $serviceId = $order['service_id'];
+            $mechanicId = $order['mechanic_id'];
         } else {
             $customerId = (int) $data['customer_id'];
             $serviceId = (int) $data['service_id'];
-            $therapistId = $data['therapist_id'] !== '' ? (int) $data['therapist_id'] : null;
+            $mechanicId = $data['mechanic_id'] !== '' ? (int) $data['mechanic_id'] : null;
             $subtotal = (float) $data['subtotal'];
         }
         $discount = (float) $data['discount'];
-        $payment = calculate_payment($subtotal, $discount, $therapistId);
+        $payment = calculate_payment($subtotal, $discount, $mechanicId);
 
         if ((float) $data['paid_amount'] < $payment['total_amount']) {
             $error = 'Jumlah bayar kurang dari total (' . rupiah($payment['total_amount']) . ').';
@@ -85,10 +85,10 @@ if (is_post()) {
     if (!$error) {
         $row = [
             'transaction_code' => generate_transaction_code(),
-            'booking_id' => $booking ? $booking['id'] : null,
+            'order_id' => $order ? $order['id'] : null,
             'customer_id' => $customerId,
             'staff_id' => $user['id'],
-            'therapist_id' => $therapistId,
+            'mechanic_id' => $mechanicId,
             'service_id' => $serviceId,
             'subtotal' => $subtotal,
             'discount' => $discount,
@@ -98,20 +98,20 @@ if (is_post()) {
             'created_by' => $user['id'],
         ] + $payment;
 
-        $newId = db_transaction(function () use ($row, $booking, $user) {
+        $newId = db_transaction(function () use ($row, $order, $user) {
             $newId = db_insert('transactions', $row + ['created_at' => now(), 'updated_at' => now()]);
 
-            // Setelah dibayar, booking menjadi selesai dan kunjungan customer bertambah
-            if ($booking) {
-                db_update('bookings', ['status' => 'completed', 'updated_by' => $user['id'], 'updated_at' => now()], $booking['id']);
-                db_query('UPDATE customers SET total_visits = total_visits + 1 WHERE id = ?', [$booking['customer_id']]);
+            // Setelah dibayar, order menjadi selesai dan kunjungan customer bertambah
+            if ($order) {
+                db_update('orders', ['status' => 'completed', 'updated_by' => $user['id'], 'updated_at' => now()], $order['id']);
+                db_query('UPDATE customers SET total_visits = total_visits + 1 WHERE id = ?', [$order['customer_id']]);
             }
             return $newId;
         });
 
-        log_audit($booking ? 'create' : 'manual_create', 'transactions', $newId, null, $row);
-        if ($booking) {
-            log_audit('update_status', 'bookings', $booking['id'], ['status' => 'awaiting_payment'], ['status' => 'completed']);
+        log_audit($order ? 'create' : 'manual_create', 'transactions', $newId, null, $row);
+        if ($order) {
+            log_audit('update_status', 'orders', $order['id'], ['status' => 'awaiting_payment'], ['status' => 'completed']);
         }
 
         set_flash('Pembayaran berhasil dicatat.');
@@ -119,33 +119,33 @@ if (is_post()) {
     }
 }
 
-$title = $booking ? 'Pembayaran Booking' : 'Pembayaran Manual';
+$title = $order ? 'Pembayaran Order' : 'Pembayaran Manual';
 require __DIR__ . '/layout/header.php';
 ?>
 
 <div class="mb-6">
-    <a href="<?= $booking ? 'booking_detail.php?id=' . $booking['id'] : 'transactions.php' ?>" class="text-sm text-gray-500 hover:text-gray-700">&larr; Kembali</a>
+    <a href="<?= $order ? 'order_detail.php?id=' . $order['id'] : 'transactions.php' ?>" class="text-sm text-gray-500 hover:text-gray-700">&larr; Kembali</a>
     <h1 class="text-xl font-bold text-gray-800 mt-2"><?= $title ?></h1>
 </div>
 
-<?php if ($booking && $booking['status'] !== 'awaiting_payment'): ?>
+<?php if ($order && $order['status'] !== 'awaiting_payment'): ?>
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center max-w-2xl">
-        <p class="font-medium text-gray-700">Booking tidak bisa dibayar</p>
-        <p class="text-sm text-gray-500 mt-1">Status booking saat ini: <?= status_label($booking['status']) ?></p>
+        <p class="font-medium text-gray-700">Order tidak bisa dibayar</p>
+        <p class="text-sm text-gray-500 mt-1">Status order saat ini: <?= status_label($order['status']) ?></p>
     </div>
 <?php else: ?>
 
 <form method="post" id="payment-form" class="space-y-4 max-w-2xl">
     <?= csrf_field() ?>
 
-    <?php if ($booking): ?>
+    <?php if ($order): ?>
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <h3 class="text-sm font-semibold text-gray-700 mb-3">Informasi Booking</h3>
+            <h3 class="text-sm font-semibold text-gray-700 mb-3">Informasi Order</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <div><span class="text-gray-400">Kode Booking</span><p class="font-semibold text-primary-600 font-mono"><?= esc($booking['booking_code']) ?></p></div>
-                <div><span class="text-gray-400">Customer</span><p class="font-semibold text-gray-800"><?= esc($booking['customer_name']) ?></p></div>
-                <div><span class="text-gray-400">Layanan</span><p class="font-semibold text-gray-800"><?= esc($booking['service_names'] ?: $booking['service_name']) ?></p></div>
-                <div><span class="text-gray-400">Terapis</span><p class="font-semibold text-gray-800"><?= esc($booking['therapist_name'] ?? '-') ?></p></div>
+                <div><span class="text-gray-400">Kode Order</span><p class="font-semibold text-primary-600 font-mono"><?= esc($order['order_code']) ?></p></div>
+                <div><span class="text-gray-400">Customer</span><p class="font-semibold text-gray-800"><?= esc($order['customer_name']) ?></p></div>
+                <div><span class="text-gray-400">Layanan</span><p class="font-semibold text-gray-800"><?= esc($order['service_names'] ?: $order['service_name']) ?></p></div>
+                <div><span class="text-gray-400">Mekanik</span><p class="font-semibold text-gray-800"><?= esc($order['mechanic_name'] ?? '-') ?></p></div>
             </div>
             <input type="hidden" id="subtotal" value="<?= $subtotal ?>">
         </div>
@@ -170,11 +170,11 @@ require __DIR__ . '/layout/header.php';
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Terapis</label>
-                <select name="therapist_id" class="<?= $inputClass ?>">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Mekanik</label>
+                <select name="mechanic_id" class="<?= $inputClass ?>">
                     <option value="">-- Pilih --</option>
-                    <?php foreach ($therapists as $t): ?>
-                        <option value="<?= $t['id'] ?>" <?= $data['therapist_id'] == $t['id'] ? 'selected' : '' ?>><?= esc($t['name']) ?></option>
+                    <?php foreach ($mechanics as $t): ?>
+                        <option value="<?= $t['id'] ?>" <?= $data['mechanic_id'] == $t['id'] ? 'selected' : '' ?>><?= esc($t['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -228,7 +228,7 @@ require __DIR__ . '/layout/header.php';
     <?php endif; ?>
 
     <div class="flex gap-3">
-        <a href="<?= $booking ? 'booking_detail.php?id=' . $booking['id'] : 'transactions.php' ?>" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50">Batal</a>
+        <a href="<?= $order ? 'order_detail.php?id=' . $order['id'] : 'transactions.php' ?>" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50">Batal</a>
         <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 px-6 rounded-xl text-sm">Bayar</button>
     </div>
 </form>

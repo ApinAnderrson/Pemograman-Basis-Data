@@ -114,7 +114,7 @@ require __DIR__ . '/layout/header.php';
                             <th class="px-4 py-3">Kode</th>
                             <th class="px-4 py-3">Customer</th>
                             <th class="px-4 py-3">Layanan</th>
-                            <th class="px-4 py-3">Terapis</th>
+                            <th class="px-4 py-3">Mekanik</th>
                             <th class="px-4 py-3">Jumlah</th>
                             <th class="px-4 py-3">Metode</th>
                             <th class="px-4 py-3">Status</th>
@@ -128,7 +128,7 @@ require __DIR__ . '/layout/header.php';
                                 <td class="px-4 py-3"><a href="transaction_detail.php?id=<?= $row['id'] ?>" class="font-mono text-xs font-semibold text-primary-600"><?= esc($row['transaction_code']) ?></a></td>
                                 <td class="px-4 py-3"><?= esc($row['customer_name'] ?? '-') ?></td>
                                 <td class="px-4 py-3"><?= esc($row['service_name'] ?? '-') ?></td>
-                                <td class="px-4 py-3"><?= esc($row['therapist_name'] ?? '-') ?></td>
+                                <td class="px-4 py-3"><?= esc($row['mechanic_name'] ?? '-') ?></td>
                                 <td class="px-4 py-3 font-semibold whitespace-nowrap"><?= rupiah($row['total_amount']) ?></td>
                                 <td class="px-4 py-3"><?= esc(payment_method_label($row['payment_method'])) ?></td>
                                 <td class="px-4 py-3"><?= badge($row['payment_status']) ?></td>

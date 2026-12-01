@@ -1,20 +1,20 @@
 <?php
 require_once __DIR__ . '/../includes/init.php';
 
-$user = require_login(['therapist']);
-$therapistId = (int) $user['therapist_id'];
+$user = require_login(['mechanic']);
+$mechanicId = (int) $user['mechanic_id'];
 
-$completed = (int) fetch_value("SELECT COUNT(*) FROM bookings WHERE therapist_id = ? AND status = 'completed' AND deleted_at IS NULL", [$therapistId]);
-$total = (int) fetch_value("SELECT COUNT(*) FROM bookings WHERE therapist_id = ? AND status NOT IN ('cancelled', 'no_show') AND deleted_at IS NULL", [$therapistId]);
+$completed = (int) fetch_value("SELECT COUNT(*) FROM orders WHERE mechanic_id = ? AND status = 'completed' AND deleted_at IS NULL", [$mechanicId]);
+$total = (int) fetch_value("SELECT COUNT(*) FROM orders WHERE mechanic_id = ? AND status NOT IN ('cancelled', 'no_show') AND deleted_at IS NULL", [$mechanicId]);
 $minutes = (float) fetch_value(
-    "SELECT SUM(TIME_TO_SEC(TIMEDIFF(end_time, start_time)) / 60) FROM bookings WHERE therapist_id = ? AND status = 'completed' AND deleted_at IS NULL",
-    [$therapistId]
+    "SELECT SUM(TIME_TO_SEC(TIMEDIFF(end_time, start_time)) / 60) FROM orders WHERE mechanic_id = ? AND status = 'completed' AND deleted_at IS NULL",
+    [$mechanicId]
 );
 $revenue = (float) fetch_value(
-    "SELECT SUM(net_revenue) FROM transactions WHERE therapist_id = ? AND payment_status = 'paid' AND deleted_at IS NULL",
-    [$therapistId]
+    "SELECT SUM(net_revenue) FROM transactions WHERE mechanic_id = ? AND payment_status = 'paid' AND deleted_at IS NULL",
+    [$mechanicId]
 );
-$average = therapist_average_rating($therapistId);
+$average = mechanic_average_rating($mechanicId);
 $completionRate = $total > 0 ? round($completed / $total * 100) : 0;
 
 // Data 4 minggu terakhir untuk grafik
@@ -24,8 +24,8 @@ for ($i = 3; $i >= 0; $i--) {
     $end = date('Y-m-d', strtotime("sunday this week -{$i} weeks"));
     $row = fetch_one(
         "SELECT COUNT(*) AS services, COALESCE(SUM(TIME_TO_SEC(TIMEDIFF(end_time, start_time)) / 3600), 0) AS hours
-         FROM bookings WHERE therapist_id = ? AND status = 'completed' AND deleted_at IS NULL AND booking_date BETWEEN ? AND ?",
-        [$therapistId, $start, $end]
+         FROM orders WHERE mechanic_id = ? AND status = 'completed' AND deleted_at IS NULL AND order_date BETWEEN ? AND ?",
+        [$mechanicId, $start, $end]
     );
     $weeks[] = [
         'label' => date('d M', strtotime($start)) . ' - ' . date('d M', strtotime($end)),
@@ -65,7 +65,7 @@ require __DIR__ . '/layout/header.php';
         data: {
             labels: <?= json_encode(array_column($weeks, 'label')) ?>,
             datasets: [
-                { label: 'Layanan', data: <?= json_encode(array_column($weeks, 'services')) ?>, backgroundColor: '#A4AA26', borderRadius: 6 },
+                { label: 'Layanan', data: <?= json_encode(array_column($weeks, 'services')) ?>, backgroundColor: '#E4572E', borderRadius: 6 },
                 { label: 'Jam Kerja', data: <?= json_encode(array_column($weeks, 'hours')) ?>, backgroundColor: '#3b82f6', borderRadius: 6 }
             ]
         },

@@ -7,14 +7,14 @@ require_login(['owner', 'staff']);
 if (is_post() && post('action') === 'delete') {
     $id = (int) post('id');
     $customer = fetch_one('SELECT * FROM customers WHERE id = ? AND deleted_at IS NULL', [$id]);
-    $bookingCount = (int) fetch_value('SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND deleted_at IS NULL', [$id]);
+    $orderCount = (int) fetch_value('SELECT COUNT(*) FROM orders WHERE customer_id = ? AND deleted_at IS NULL', [$id]);
     $transactionCount = (int) fetch_value('SELECT COUNT(*) FROM transactions WHERE customer_id = ? AND deleted_at IS NULL', [$id]);
     $ratingCount = (int) fetch_value('SELECT COUNT(*) FROM ratings WHERE customer_id = ?', [$id]);
 
     if (!$customer) {
         set_flash('Customer tidak ditemukan.', 'error');
-    } elseif ($bookingCount > 0) {
-        set_flash("Customer tidak dapat dihapus karena masih memiliki {$bookingCount} booking.", 'error');
+    } elseif ($orderCount > 0) {
+        set_flash("Customer tidak dapat dihapus karena masih memiliki {$orderCount} order.", 'error');
     } elseif ($transactionCount > 0) {
         set_flash("Customer tidak dapat dihapus karena masih memiliki {$transactionCount} transaksi.", 'error');
     } elseif ($ratingCount > 0) {
@@ -64,7 +64,7 @@ require __DIR__ . '/layout/header.php';
                         <th class="px-4 py-3">Nama</th>
                         <th class="px-4 py-3">Telepon</th>
                         <th class="px-4 py-3">Email</th>
-                        <th class="px-4 py-3">Kunjungan</th>
+                        <th class="px-4 py-3">Jumlah Servis</th>
                         <th class="px-4 py-3">Member</th>
                         <th class="px-4 py-3">Aksi</th>
                     </tr>

@@ -4,7 +4,7 @@
 
 $user = current_user();
 $currentPage = basename($_SERVER['SCRIPT_NAME']);
-$title = $title ?? 'SPA Monitoring';
+$title = $title ?? APP_NAME;
 
 $icons = [
     'home' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
@@ -24,25 +24,25 @@ $icons = [
 $menus = [
     'owner' => [
         ['label' => 'Dashboard', 'icon' => 'home', 'url' => 'dashboard.php', 'pages' => []],
-        ['label' => 'Bookings', 'icon' => 'calendar', 'url' => 'bookings.php', 'pages' => ['booking_form.php', 'booking_detail.php']],
+        ['label' => 'Orders', 'icon' => 'calendar', 'url' => 'orders.php', 'pages' => ['order_form.php', 'order_detail.php']],
         ['label' => 'Customers', 'icon' => 'users', 'url' => 'customers.php', 'pages' => ['customer_form.php', 'customer_detail.php']],
         ['label' => 'Layanan', 'icon' => 'sparkles', 'url' => 'services.php', 'pages' => ['service_form.php'], 'children' => [
             ['label' => 'Daftar Layanan', 'url' => 'services.php', 'pages' => ['service_form.php']],
             ['label' => 'Kategori', 'url' => 'categories.php', 'pages' => ['category_form.php']],
         ]],
-        ['label' => 'Terapis', 'icon' => 'user-check', 'url' => 'therapists.php', 'pages' => ['therapist_form.php', 'therapist_detail.php', 'therapist_schedule.php']],
-        ['label' => 'Ruangan', 'icon' => 'door', 'url' => 'rooms.php', 'pages' => ['room_form.php']],
+        ['label' => 'Mekanik', 'icon' => 'user-check', 'url' => 'mechanics.php', 'pages' => ['mechanic_form.php', 'mechanic_detail.php', 'mechanic_schedule.php']],
+        ['label' => 'Meja Kerja', 'icon' => 'door', 'url' => 'workbenches.php', 'pages' => ['workbench_form.php']],
         ['label' => 'Transaksi', 'icon' => 'credit-card', 'url' => 'transactions.php', 'pages' => ['transaction_detail.php', 'transaction_manual.php']],
     ],
     'staff' => [
-        ['label' => 'Bookings', 'icon' => 'calendar', 'url' => 'bookings.php', 'pages' => ['booking_detail.php']],
-        ['label' => '+ Booking Baru', 'icon' => 'plus-circle', 'url' => 'booking_form.php', 'pages' => [], 'highlight' => true],
+        ['label' => 'Orders', 'icon' => 'calendar', 'url' => 'orders.php', 'pages' => ['order_detail.php']],
+        ['label' => '+ Order Baru', 'icon' => 'plus-circle', 'url' => 'order_form.php', 'pages' => [], 'highlight' => true],
         ['label' => 'Customers', 'icon' => 'users', 'url' => 'customers.php', 'pages' => ['customer_form.php', 'customer_detail.php']],
         ['label' => 'Transaksi', 'icon' => 'credit-card', 'url' => 'transactions.php', 'pages' => ['transaction_detail.php', 'transaction_manual.php']],
     ],
-    'therapist' => [
+    'mechanic' => [
         ['label' => 'Jadwal Saya', 'icon' => 'calendar', 'url' => 'my_schedule.php', 'pages' => []],
-        ['label' => 'Booking Saya', 'icon' => 'list', 'url' => 'my_bookings.php', 'pages' => ['booking_detail.php']],
+        ['label' => 'Order Saya', 'icon' => 'list', 'url' => 'my_orders.php', 'pages' => ['order_detail.php']],
         ['label' => 'Rating Saya', 'icon' => 'star', 'url' => 'my_ratings.php', 'pages' => []],
         ['label' => 'Performa', 'icon' => 'trending-up', 'url' => 'my_performance.php', 'pages' => []],
     ],
@@ -78,7 +78,7 @@ $inputClass = 'w-full bg-white px-3 py-2.5 border border-gray-300 rounded-xl foc
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($title) ?> - SPA Monitoring</title>
+    <title><?= esc($title) ?> - <?= esc(APP_NAME) ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -86,9 +86,9 @@ $inputClass = 'w-full bg-white px-3 py-2.5 border border-gray-300 rounded-xl foc
                 extend: {
                     colors: {
                         primary: {
-                            50: '#fafbea', 100: '#f0f2cc', 200: '#e0e49a', 300: '#c9cf60',
-                            400: '#b5bc3c', 500: '#A4AA26', 600: '#8c911d', 700: '#717517',
-                            800: '#5a5d12', 900: '#44460e',
+                            50: '#fff4ef', 100: '#ffe4d8', 200: '#fec5ad', 300: '#fb9e78',
+                            400: '#f27548', 500: '#E4572E', 600: '#c8431f', 700: '#a3361a',
+                            800: '#842e1b', 900: '#6b281a',
                         }
                     }
                 }
@@ -103,7 +103,7 @@ $inputClass = 'w-full bg-white px-3 py-2.5 border border-gray-300 rounded-xl foc
     <!-- Sidebar (desktop) -->
     <aside id="sidebar-desktop" class="hidden lg:flex lg:flex-col lg:w-64 bg-primary-500 text-white flex-shrink-0">
         <div class="p-6 border-b border-white/10">
-            <h1 id="sidebar-brand" class="text-xl font-bold whitespace-nowrap">SPA Monitoring</h1>
+            <h1 id="sidebar-brand" class="text-xl font-bold whitespace-nowrap"><?= esc(APP_NAME) ?></h1>
             <p class="text-white/60 text-sm mt-1 sidebar-label"><?= $user ? esc(role_label($user['role'])) : '' ?></p>
         </div>
         <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
@@ -121,7 +121,7 @@ $inputClass = 'w-full bg-white px-3 py-2.5 border border-gray-300 rounded-xl foc
     <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black/50 z-40 lg:hidden" onclick="toggleMobileMenu()"></div>
     <aside id="sidebar-mobile" class="hidden fixed top-0 left-0 bottom-0 w-72 bg-primary-500 text-white z-50 flex flex-col">
         <div class="p-6 border-b border-white/10 flex items-center justify-between">
-            <h1 class="text-xl font-bold">SPA Monitoring</h1>
+            <h1 class="text-xl font-bold"><?= esc(APP_NAME) ?></h1>
             <button type="button" onclick="toggleMobileMenu()" class="p-1 hover:bg-white/10 rounded">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>

@@ -10,11 +10,11 @@ if (!$customer) {
     redirect('customers.php');
 }
 
-$tab = get_param('tab') === 'transactions' ? 'transactions' : 'bookings';
+$tab = get_param('tab') === 'transactions' ? 'transactions' : 'orders';
 
 $stats = fetch_one(
     "SELECT COUNT(*) AS total, SUM(status = 'completed') AS completed, SUM(status = 'cancelled') AS cancelled
-     FROM bookings WHERE customer_id = ? AND deleted_at IS NULL",
+     FROM orders WHERE customer_id = ? AND deleted_at IS NULL",
     [$id]
 );
 $totalSpending = fetch_value(
@@ -22,9 +22,9 @@ $totalSpending = fetch_value(
     [$id]
 );
 
-if ($tab === 'bookings') {
+if ($tab === 'orders') {
     $rows = fetch_all(
-        booking_query() . ' AND bookings.customer_id = ? ORDER BY bookings.booking_date DESC, bookings.start_time DESC LIMIT 50',
+        order_query() . ' AND orders.customer_id = ? ORDER BY orders.order_date DESC, orders.start_time DESC LIMIT 50',
         [$id]
     );
 } else {
@@ -57,7 +57,7 @@ require __DIR__ . '/layout/header.php';
             <p class="text-gray-800"><?= esc($customer['email'] ?: '-') ?></p>
         </div>
         <div>
-            <p class="text-xs font-medium text-gray-400 uppercase mb-1">Total Kunjungan</p>
+            <p class="text-xs font-medium text-gray-400 uppercase mb-1">Total Servis</p>
             <p class="text-gray-800 font-semibold"><?= (int) $customer['total_visits'] ?>x</p>
         </div>
         <div>
@@ -73,7 +73,7 @@ require __DIR__ . '/layout/header.php';
             <p class="text-gray-800"><?= tanggal($customer['created_at']) ?></p>
         </div>
         <div>
-            <p class="text-xs font-medium text-gray-400 uppercase mb-1">Booking Selesai / Batal</p>
+            <p class="text-xs font-medium text-gray-400 uppercase mb-1">Order Selesai / Batal</p>
             <p class="text-gray-800"><?= (int) $stats['completed'] ?> / <?= (int) $stats['cancelled'] ?> dari <?= (int) $stats['total'] ?></p>
         </div>
         <div>
@@ -91,26 +91,27 @@ require __DIR__ . '/layout/header.php';
 
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100">
     <nav class="flex border-b border-gray-100">
-        <?php foreach (['bookings' => 'Bookings', 'transactions' => 'Transaksi'] as $key => $label): ?>
+        <?php foreach (['orders' => 'Orders', 'transactions' => 'Transaksi'] as $key => $label): ?>
             <a href="customer_detail.php?id=<?= $id ?>&tab=<?= $key ?>"
                 class="px-6 py-3 text-sm font-medium border-b-2 <?= $tab === $key ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700' ?>"><?= $label ?></a>
         <?php endforeach; ?>
     </nav>
     <div class="p-6 overflow-x-auto">
         <?php if (!$rows): ?>
-            <p class="text-center py-8 text-gray-400"><?= $tab === 'bookings' ? 'Belum ada riwayat booking' : 'Belum ada riwayat transaksi' ?></p>
-        <?php elseif ($tab === 'bookings'): ?>
+            <p class="text-center py-8 text-gray-400"><?= $tab === 'orders' ? 'Belum ada riwayat order' : 'Belum ada riwayat transaksi' ?></p>
+        <?php elseif ($tab === 'orders'): ?>
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
-                    <tr><th class="px-4 py-3">Kode</th><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Layanan</th><th class="px-4 py-3">Terapis</th><th class="px-4 py-3">Status</th></tr>
+                    <tr><th class="px-4 py-3">Kode</th><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Unit</th><th class="px-4 py-3">Layanan</th><th class="px-4 py-3">Mekanik</th><th class="px-4 py-3">Status</th></tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 text-gray-700">
                     <?php foreach ($rows as $row): ?>
                         <tr class="hover:bg-gray-50">
-                            <td class="px-4 py-3"><a href="booking_detail.php?id=<?= $row['id'] ?>" class="font-mono text-xs font-semibold text-primary-600"><?= esc($row['booking_code']) ?></a></td>
-                            <td class="px-4 py-3"><?= tanggal($row['booking_date']) ?> <?= jam($row['start_time']) ?></td>
+                            <td class="px-4 py-3"><a href="order_detail.php?id=<?= $row['id'] ?>" class="font-mono text-xs font-semibold text-primary-600"><?= esc($row['order_code']) ?></a></td>
+                            <td class="px-4 py-3"><?= tanggal($row['order_date']) ?> <?= jam($row['start_time']) ?></td>
+                            <td class="px-4 py-3"><?= esc($row['unit_name'] ?: '-') ?></td>
                             <td class="px-4 py-3"><?= esc($row['service_names'] ?: $row['service_name']) ?></td>
-                            <td class="px-4 py-3"><?= esc($row['therapist_name'] ?? '-') ?></td>
+                            <td class="px-4 py-3"><?= esc($row['mechanic_name'] ?? '-') ?></td>
                             <td class="px-4 py-3"><?= badge($row['status']) ?></td>
                         </tr>
                     <?php endforeach; ?>

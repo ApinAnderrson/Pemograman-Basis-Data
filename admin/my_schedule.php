@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . '/../includes/init.php';
 
-$user = require_login(['therapist']);
-$therapistId = $user['therapist_id'];
+$user = require_login(['mechanic']);
+$mechanicId = $user['mechanic_id'];
 
 // Minggu yang ditampilkan (Senin - Minggu), bisa digeser dengan ?week=YYYY-MM-DD
 $week = get_param('week');
@@ -10,16 +10,16 @@ $monday = $week && is_valid_date($week) ? strtotime($week) : time();
 $monday = strtotime('monday this week', $monday);
 $sunday = strtotime('+6 days', $monday);
 
-$bookings = [];
-if ($therapistId) {
+$orders = [];
+if ($mechanicId) {
     $rows = fetch_all(
-        booking_query() . " AND bookings.therapist_id = ? AND bookings.status NOT IN ('cancelled', 'no_show')
-          AND bookings.booking_date BETWEEN ? AND ?
-        ORDER BY bookings.booking_date, bookings.start_time",
-        [$therapistId, date('Y-m-d', $monday), date('Y-m-d', $sunday)]
+        order_query() . " AND orders.mechanic_id = ? AND orders.status NOT IN ('cancelled', 'no_show')
+          AND orders.order_date BETWEEN ? AND ?
+        ORDER BY orders.order_date, orders.start_time",
+        [$mechanicId, date('Y-m-d', $monday), date('Y-m-d', $sunday)]
     );
     foreach ($rows as $row) {
-        $bookings[$row['booking_date']][] = $row;
+        $orders[$row['order_date']][] = $row;
     }
 }
 
@@ -39,8 +39,8 @@ require __DIR__ . '/layout/header.php';
         </div>
     </div>
 
-    <?php if (!$therapistId): ?>
-        <p class="text-gray-500">Akun Anda belum terhubung ke data terapis. Hubungi owner.</p>
+    <?php if (!$mechanicId): ?>
+        <p class="text-gray-500">Akun Anda belum terhubung ke data mekanik. Hubungi owner.</p>
     <?php endif; ?>
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -53,17 +53,18 @@ require __DIR__ . '/layout/header.php';
                     <h3 class="font-semibold text-gray-800"><?= day_name(date('w', strtotime($date))) ?></h3>
                     <span class="text-xs text-gray-500"><?= tanggal($date) ?></span>
                 </div>
-                <?php if (empty($bookings[$date])): ?>
+                <?php if (empty($orders[$date])): ?>
                     <p class="text-sm text-gray-400">Tidak ada jadwal</p>
                 <?php else: ?>
                     <div class="space-y-2">
-                        <?php foreach ($bookings[$date] as $b): ?>
-                            <a href="booking_detail.php?id=<?= $b['id'] ?>" class="block border-l-4 <?= $colors[$b['status']] ?? 'border-gray-300' ?> bg-gray-50 hover:bg-gray-100 rounded-lg px-3 py-2">
+                        <?php foreach ($orders[$date] as $b): ?>
+                            <a href="order_detail.php?id=<?= $b['id'] ?>" class="block border-l-4 <?= $colors[$b['status']] ?? 'border-gray-300' ?> bg-gray-50 hover:bg-gray-100 rounded-lg px-3 py-2">
                                 <div class="flex items-center justify-between">
                                     <span class="text-sm font-semibold text-gray-800"><?= jam($b['start_time']) ?> - <?= jam($b['end_time']) ?></span>
                                     <?= badge($b['status']) ?>
                                 </div>
                                 <p class="text-sm text-gray-700"><?= esc($b['customer_name']) ?></p>
+                                <p class="text-xs text-gray-700"><?= esc($b['unit_name'] ?: '-') ?></p>
                                 <p class="text-xs text-gray-500"><?= esc($b['service_names'] ?: $b['service_name']) ?></p>
                             </a>
                         <?php endforeach; ?>

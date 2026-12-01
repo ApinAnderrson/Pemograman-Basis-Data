@@ -20,6 +20,8 @@ set_exception_handler(function ($e) {
 
     if ($e instanceof InvalidArgumentException) {
         $message = $e->getMessage();
+    } elseif ($e instanceof PDOException && strpos($e->getMessage(), "'created_by' cannot be null") !== false) {
+        $message = 'Database masih versi lama. Jalankan database/update_booking_website.sql di phpMyAdmin supaya booking dari website bisa disimpan.';
     } elseif ($e instanceof PDOException && $e->getCode() === '23000') {
         $message = 'Data duplikat atau masih terkait dengan data lain.';
     } elseif ($e instanceof PDOException) {
@@ -41,6 +43,14 @@ set_exception_handler(function ($e) {
     }
 
     http_response_code(500);
+
+    // Form booking website mengirim lewat fetch dan menunggu JSON
+    if (strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'message' => $message]);
+        return;
+    }
+
     echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Error</title>'
         . '<script src="https://cdn.tailwindcss.com"></script></head>'
         . '<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">'

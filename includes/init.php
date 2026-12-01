@@ -1,5 +1,5 @@
 <?php
-// File ini di-include oleh setiap file di folder api/.
+// File ini di-include di baris paling atas setiap halaman.
 
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -10,39 +10,40 @@ require_once __DIR__ . '/validation.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/queries.php';
 
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
-
-// Semua error diubah menjadi response JSON.
+// Tampilkan pesan sederhana jika terjadi error yang tidak tertangani.
 set_exception_handler(function ($e) {
     global $pdo;
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
+    error_log((string) $e);
 
     if ($e instanceof InvalidArgumentException) {
-        json_error($e->getMessage(), 400);
-    }
-    if ($e instanceof PDOException) {
-        error_log($e->getMessage());
-        if ($e->getCode() === '23000') {
-            json_error('Data duplikat atau terkait dengan data lain.', 409);
-        }
-        json_error('Database gagal diakses. Periksa konfigurasi dan log PHP.', 500);
+        $message = $e->getMessage();
+    } elseif ($e instanceof PDOException && $e->getCode() === '23000') {
+        $message = 'Data duplikat atau masih terkait dengan data lain.';
+    } elseif ($e instanceof PDOException) {
+        $message = 'Database gagal diakses. Periksa config.php dan pastikan MySQL berjalan.';
+    } else {
+        $message = 'Terjadi kesalahan pada server.';
     }
 
-    error_log((string) $e);
-    json_error('Terjadi kesalahan pada server.', 500);
+    http_response_code(500);
+    echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Error</title>'
+        . '<script src="https://cdn.tailwindcss.com"></script></head>'
+        . '<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">'
+        . '<div class="bg-white rounded-2xl shadow-sm p-8 max-w-md text-center">'
+        . '<h1 class="text-xl font-bold text-gray-800 mb-2">Terjadi Kesalahan</h1>'
+        . '<p class="text-gray-600 mb-6">' . esc($message) . '</p>'
+        . '<a href="javascript:history.back()" class="text-sm text-gray-500 hover:underline">&larr; Kembali</a>'
+        . '</div></body></html>';
 });
 
 require_once __DIR__ . '/koneksi.php';
 
-$method = $_SERVER['REQUEST_METHOD'];
-$id = isset($_GET['id']) && ctype_digit((string) $_GET['id']) ? (int) $_GET['id'] : 0;
-$action = get_param('action') ?? '';
+start_session();
 
-// Tolak permintaan POST/PUT/DELETE dari situs lain.
-if (in_array($method, ['POST', 'PUT', 'DELETE'], true)
-    && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') {
-    json_error('Permintaan lintas situs ditolak.', 403);
+// Semua form POST wajib membawa token CSRF.
+if (is_post()) {
+    check_csrf();
 }

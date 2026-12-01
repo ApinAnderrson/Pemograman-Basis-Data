@@ -1,5 +1,5 @@
 <?php
-// Fungsi-fungsi bantu yang dipakai oleh semua file di folder api/.
+// Fungsi-fungsi bantu yang dipakai oleh semua halaman.
 
 function esc($value)
 {
@@ -12,68 +12,206 @@ function now()
 }
 
 // ---------------------------------------------------------------------------
-// Response JSON
+// Request, redirect, dan pesan flash
 // ---------------------------------------------------------------------------
-
-function json_response($data, $status = 200)
-{
-    // Jika masih ada transaksi database yang belum di-commit, batalkan.
-    global $pdo;
-    if (isset($pdo) && $pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-
-    http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE);
-    exit;
-}
-
-function json_error($message, $status = 400, $errors = null)
-{
-    $data = ['status' => false, 'message' => $message];
-    if ($errors !== null) {
-        $data['errors'] = $errors;
-    }
-    json_response($data, $status);
-}
-
-function not_found_route()
-{
-    json_error('Halaman atau endpoint tidak ditemukan.', 404);
-}
-
-// ---------------------------------------------------------------------------
-// Input dari request
-// ---------------------------------------------------------------------------
-
-// Data dari body request (JSON) atau dari $_POST.
-function get_input()
-{
-    static $input = null;
-    if ($input !== null) {
-        return $input;
-    }
-
-    $contentType = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0]));
-    if ($contentType !== 'application/json') {
-        $input = $_POST;
-        return $input;
-    }
-
-    $data = json_decode(file_get_contents('php://input'), true);
-    if (!is_array($data)) {
-        throw new InvalidArgumentException('Format JSON tidak valid.');
-    }
-    $input = $data;
-    return $input;
-}
 
 // Nilai dari query string ($_GET), null jika tidak ada.
 function get_param($key)
 {
     $value = $_GET[$key] ?? null;
     return is_string($value) ? $value : null;
+}
+
+// Nilai dari form ($_POST) yang sudah di-trim.
+function post($key, $default = '')
+{
+    $value = $_POST[$key] ?? $default;
+    return is_string($value) ? trim($value) : $value;
+}
+
+function is_post()
+{
+    return $_SERVER['REQUEST_METHOD'] === 'POST';
+}
+
+function redirect($url)
+{
+    header('Location: ' . $url);
+    exit;
+}
+
+// Simpan pesan yang ditampilkan sekali di halaman berikutnya.
+function set_flash($message, $type = 'success')
+{
+    $_SESSION['flash'] = ['message' => $message, 'type' => $type];
+}
+
+function get_flash()
+{
+    $flash = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+    return $flash;
+}
+
+// Token untuk mencegah form dikirim dari situs lain (CSRF).
+function csrf_token()
+{
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(16));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function csrf_field()
+{
+    return '<input type="hidden" name="csrf_token" value="' . csrf_token() . '">';
+}
+
+function check_csrf()
+{
+    $token = $_POST['csrf_token'] ?? '';
+    if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
+        http_response_code(400);
+        die('Sesi form sudah kedaluwarsa. Silakan muat ulang halaman dan coba lagi.');
+    }
+}
+
+// URL halaman sekarang dengan sebagian parameter GET diganti.
+function url_with($changes)
+{
+    $params = array_merge($_GET, $changes);
+    $params = array_filter($params, function ($v) {
+        return $v !== null && $v !== '';
+    });
+    $path = basename($_SERVER['SCRIPT_NAME']);
+    return $path . ($params ? '?' . http_build_query($params) : '');
+}
+
+// Alamat lengkap aplikasi, misalnya http://localhost/spa/rating.php
+function app_url($path)
+{
+    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    $folder = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+    return ($https ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . $folder . '/' . $path;
+}
+
+// ---------------------------------------------------------------------------
+// Format tampilan
+// ---------------------------------------------------------------------------
+
+function rupiah($value)
+{
+    return 'Rp ' . number_format((float) $value, 0, ',', '.');
+}
+
+function tanggal($date, $withTime = false)
+{
+    if (!$date) {
+        return '-';
+    }
+    $bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    $time = strtotime($date);
+    $text = date('d', $time) . ' ' . $bulan[date('n', $time) - 1] . ' ' . date('Y', $time);
+    if ($withTime) {
+        $text .= ' ' . date('H:i', $time);
+    }
+    return $text;
+}
+
+// Contoh: Senin, 01 Des 2026
+function hari_tanggal($date)
+{
+    return day_name(date('w', strtotime($date))) . ', ' . tanggal($date);
+}
+
+function jam($time)
+{
+    return $time ? substr($time, 0, 5) : '-';
+}
+
+function status_label($status)
+{
+    $labels = [
+        'pending' => 'Pending',
+        'confirmed' => 'Confirmed',
+        'in_progress' => 'In Progress',
+        'awaiting_payment' => 'Menunggu Bayar',
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+        'no_show' => 'No Show',
+        'active' => 'Aktif',
+        'inactive' => 'Nonaktif',
+        'on_leave' => 'Cuti',
+        'paid' => 'Lunas',
+        'unpaid' => 'Belum Bayar',
+        'refunded' => 'Refund',
+    ];
+    return $labels[$status] ?? $status;
+}
+
+// Label berwarna untuk status (warna ada di assets/css/custom.css).
+function badge($status)
+{
+    return '<span class="badge badge-' . esc($status) . '">' . esc(status_label($status)) . '</span>';
+}
+
+function source_label($source)
+{
+    $labels = ['walk_in' => 'Walk-in', 'whatsapp' => 'WhatsApp', 'phone' => 'Telepon', 'online' => 'Online'];
+    return $labels[$source] ?? $source;
+}
+
+function payment_method_label($method)
+{
+    $labels = ['cash' => 'Cash', 'transfer' => 'Transfer', 'qris' => 'QRIS', 'card' => 'Kartu', 'other' => 'Lainnya'];
+    return $labels[$method] ?? $method;
+}
+
+function role_label($role)
+{
+    $labels = ['owner' => 'Owner', 'staff' => 'Staff', 'therapist' => 'Terapis'];
+    return $labels[$role] ?? $role;
+}
+
+function day_name($day)
+{
+    $days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    return $days[$day] ?? '';
+}
+
+// Bintang rating 1-5.
+function stars($rating)
+{
+    $html = '<span class="stars">';
+    for ($i = 1; $i <= 5; $i++) {
+        $html .= '<span class="star' . ($i <= round($rating) ? ' filled' : '') . '">&#9733;</span>';
+    }
+    return $html . '</span>';
+}
+
+// Pesan error di bawah input form.
+function field_error($errors, $field)
+{
+    return isset($errors[$field]) ? '<p class="text-red-500 text-xs mt-1">' . esc($errors[$field]) . '</p>' : '';
+}
+
+// Tombol halaman sebelumnya / berikutnya di bawah tabel.
+function pagination_links($result)
+{
+    if ($result['total_pages'] <= 1) {
+        return '';
+    }
+    $page = $result['current_page'];
+    $html = '<div class="flex items-center justify-between mt-4 text-sm text-gray-500">';
+    $html .= '<span>Hal. ' . $page . ' dari ' . $result['total_pages'] . ' (' . $result['total'] . ' data)</span>';
+    $html .= '<div class="flex gap-1">';
+    if ($page > 1) {
+        $html .= '<a href="' . esc(url_with(['page' => $page - 1])) . '" class="px-3 py-1.5 border rounded-lg hover:bg-gray-50">Prev</a>';
+    }
+    if ($page < $result['total_pages']) {
+        $html .= '<a href="' . esc(url_with(['page' => $page + 1])) . '" class="px-3 py-1.5 border rounded-lg hover:bg-gray-50">Next</a>';
+    }
+    return $html . '</div></div>';
 }
 
 // ---------------------------------------------------------------------------

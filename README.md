@@ -24,51 +24,72 @@ Arahkan `config.php` ke database spa lama yang sudah berisi tabel aplikasi. Akun
 
 ## Struktur project
 
-Project ini memakai PHP native tanpa framework. Setiap fitur punya satu file PHP di folder `api/` yang menerima request dari JavaScript dan mengembalikan JSON.
+Project ini memakai PHP native tanpa framework. Setiap halaman adalah satu file PHP yang berisi HTML dengan Tailwind CSS. Data diambil langsung dengan query PDO di bagian atas file, dan form dikirim dengan `<form method="post">` ke halaman yang sama. JavaScript hanya dipakai sedikit di tag `<script>` (grafik Chart.js, hitung kembalian, QR code di struk).
 
 ```
-index.php              Halaman utama (HTML) aplikasi
-config.php             Pengaturan koneksi database
-api/                   Satu file PHP untuk setiap fitur
-  auth.php             Login, logout, ganti password
-  bookings.php         Booking, check in, check out, status
-  customers.php        Data pelanggan dan riwayatnya
-  services.php         Layanan spa
-  categories.php       Kategori layanan
-  rooms.php            Ruangan
-  therapists.php       Data therapist
-  therapist_schedules.php  Jadwal kerja therapist
-  therapist_leaves.php Cuti therapist
-  therapist.php        Portal therapist (jadwal, booking, rating, performa saya)
-  transactions.php     Pembayaran dan transaksi manual
-  ratings.php          Rating, termasuk form rating publik lewat QR
-  dashboard.php        Ringkasan dashboard owner
-  reports.php          Laporan revenue, transaksi, kinerja therapist
-  export.php           Export laporan ke PDF dan Excel
-  users.php            Akun user
-  notifications.php    Notifikasi
-  audit_logs.php       Riwayat aktivitas
-  settings.php         Pengaturan reCAPTCHA dan pajak
+index.php                 Arahkan ke login atau dashboard sesuai peran
+login.php, logout.php     Masuk dan keluar
+change_password.php       Ganti password
+dashboard.php             Dashboard owner
+
+bookings.php              Daftar booking
+booking_form.php          Tambah / edit booking
+booking_detail.php        Detail booking, check-in, check-out, ubah status
+booking_print.php         Struk booking untuk printer thermal
+
+customers.php, customer_form.php, customer_detail.php
+services.php, service_form.php
+categories.php, category_form.php
+rooms.php, room_form.php
+therapists.php, therapist_form.php, therapist_detail.php, therapist_schedule.php
+transactions.php, transaction_detail.php
+transaction_manual.php    Pembayaran booking atau transaksi manual
+users.php, user_form.php
+
+report_revenue.php, report_transactions.php, report_therapist.php
+export.php                Export laporan ke PDF dan Excel
+audit_logs.php, settings.php, notifications.php
+
+my_schedule.php, my_bookings.php, my_ratings.php, my_performance.php   Portal terapis
+rating.php                Form rating untuk customer (dari QR code di struk, tanpa login)
+
+layout/
+  header.php              <head>, sidebar, dan header (di-include di setiap halaman)
+  menu.php                Menu sidebar sesuai peran
+  footer.php              Penutup halaman
 includes/
-  init.php             Di-include oleh semua file api/
-  koneksi.php          Koneksi PDO ke MySQL
-  functions.php        Fungsi bantu (query, response JSON, audit log, notifikasi)
-  validation.php       Validasi input form
-  auth.php             Session dan cek hak akses
-  queries.php          Query booking dan transaksi yang dipakai di beberapa file
-assets/
-  css/                 Style tambahan
-  js/                  JavaScript (api.js, router.js, components/, pages/)
-  img/                 Gambar
-database/smpdb.sql     Skema dan data contoh
-vendor/                Dompdf dan PhpSpreadsheet untuk export
+  init.php                Di-include di baris pertama setiap halaman
+  koneksi.php             Koneksi PDO ke MySQL
+  functions.php           Fungsi bantu (query, redirect, pesan flash, format rupiah/tanggal)
+  validation.php          Validasi input form
+  auth.php                Session dan cek hak akses
+  queries.php             Query booking dan transaksi yang dipakai di beberapa halaman
+assets/css, assets/img    Style tambahan dan gambar
+database/smpdb.sql        Skema dan data contoh
+vendor/                   Dompdf dan PhpSpreadsheet untuk export
 ```
 
-Di JavaScript, `api.get('/bookings/5')` otomatis memanggil `api/bookings.php?id=5`, dan `api.post('/bookings/5/checkin')` memanggil `api/bookings.php?id=5&action=checkin`.
+Setiap halaman mengikuti pola yang sama:
+
+```php
+<?php
+require_once __DIR__ . '/includes/init.php';
+require_login(['owner']);          // cek login dan peran
+
+if (is_post()) { ... }             // proses form, lalu redirect
+
+$data = fetch_all('SELECT ...');   // ambil data untuk ditampilkan
+
+$title = 'Judul Halaman';
+require __DIR__ . '/layout/header.php';
+?>
+<!-- HTML + Tailwind -->
+<?php require __DIR__ . '/layout/footer.php'; ?>
+```
 
 Untuk pengembangan dengan PHP CLI, jalankan `php -S localhost:8000` dari folder project.
 
-Ekspor PDF dan XLSX menggunakan Dompdf dan PhpSpreadsheet yang sudah disertakan. Tidak perlu menjalankan Composer. Aktifkan ekstensi `pdo_mysql`, `mbstring`, `gd`, `zip`, dan ekstensi XML jika belum tersedia. Ekstensi `curl` diperlukan saat reCAPTCHA diaktifkan. Tampilan memakai CDN untuk Tailwind, Chart.js, QRCode.js, dan Tom Select.
+Ekspor PDF dan XLSX menggunakan Dompdf dan PhpSpreadsheet yang sudah disertakan. Tidak perlu menjalankan Composer. Aktifkan ekstensi `pdo_mysql`, `mbstring`, `gd`, `zip`, dan ekstensi XML jika belum tersedia. Ekstensi `curl` diperlukan saat reCAPTCHA diaktifkan. Tampilan memakai CDN untuk Tailwind, Chart.js, dan QRCode.js.
 
 Pembayaran booking dengan beberapa layanan menjumlahkan harga semua layanan yang tercantum pada booking.
 

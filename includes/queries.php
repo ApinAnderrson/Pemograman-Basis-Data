@@ -139,3 +139,33 @@ function therapist_average_rating($therapistId)
 {
     return (float) fetch_value('SELECT AVG(rating) FROM ratings WHERE therapist_id = ?', [$therapistId]);
 }
+
+// Hitung pajak, total, komisi terapis, dan pendapatan bersih sebuah transaksi.
+function calculate_payment($subtotal, $discount, $therapistId)
+{
+    $afterDiscount = max(0, $subtotal - $discount);
+
+    $taxAmount = 0;
+    $taxRate = (float) get_setting('tax_rate', '0');
+    if (get_setting('tax_enabled', '0') === '1' && $taxRate > 0) {
+        $taxAmount = round($afterDiscount * $taxRate / 100, 2);
+    }
+    $totalAmount = $afterDiscount + $taxAmount;
+
+    $commissionAmount = 0;
+    $netRevenue = $totalAmount;
+    if ($therapistId) {
+        $rate = fetch_value('SELECT commission_rate FROM therapists WHERE id = ? AND deleted_at IS NULL', [$therapistId]);
+        if ($rate !== false) {
+            $commissionAmount = round($afterDiscount * (float) $rate / 100, 2);
+            $netRevenue = round($totalAmount - $taxAmount - $commissionAmount, 2);
+        }
+    }
+
+    return [
+        'tax_amount' => $taxAmount,
+        'total_amount' => $totalAmount,
+        'commission_amount' => $commissionAmount,
+        'net_revenue' => $netRevenue,
+    ];
+}

@@ -7,14 +7,9 @@ function start_session()
         return;
     }
 
-    // Cookie berlaku untuk seluruh folder aplikasi, bukan hanya folder api/.
     $path = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
-    if (substr($path, -4) === '/api') {
-        $path = substr($path, 0, -4);
-    }
-
     session_name('spa_native_session');
-    $started = session_start([
+    session_start([
         'use_strict_mode' => true,
         'use_only_cookies' => true,
         'cookie_path' => $path . '/',
@@ -22,9 +17,6 @@ function start_session()
         'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'cookie_samesite' => 'Lax',
     ]);
-    if (!$started) {
-        json_error('Session PHP gagal dimulai.', 500);
-    }
 }
 
 function clear_session()
@@ -43,20 +35,51 @@ function clear_session()
     }
 }
 
-// Wajib login. Jika $roles diisi, hanya peran tersebut yang boleh mengakses.
-function require_login($roles = [])
+// Halaman pertama setelah login, sesuai peran.
+function home_page($role)
 {
-    start_session();
+    if ($role === 'staff') {
+        return 'bookings.php';
+    }
+    if ($role === 'therapist') {
+        return 'my_schedule.php';
+    }
+    return 'dashboard.php';
+}
+
+// User yang sedang login, atau null.
+function current_user()
+{
+    static $user = false;
+    if ($user !== false) {
+        return $user;
+    }
 
     $id = $_SESSION['user_id'] ?? null;
     $user = $id ? fetch_one('SELECT * FROM users WHERE id = ? AND deleted_at IS NULL', [$id]) : null;
-
-    if (!$user || !$user['is_active']) {
-        clear_session();
-        json_error('Silakan masuk terlebih dahulu.', 401);
+    if ($user && !$user['is_active']) {
+        $user = null;
     }
+    return $user;
+}
+
+// Wajib login. Jika $roles diisi, hanya peran tersebut yang boleh membuka halaman.
+function require_login($roles = [])
+{
+    $user = current_user();
+    if (!$user) {
+        clear_session();
+        redirect('login.php');
+    }
+
     if ($roles && !in_array($user['role'], $roles, true)) {
-        json_error('Anda tidak memiliki akses ke fitur ini.', 403);
+        http_response_code(403);
+        $title = 'Akses Ditolak';
+        require __DIR__ . '/../layout/header.php';
+        echo '<div class="text-center py-20"><h2 class="text-2xl font-bold text-gray-400">403</h2>'
+            . '<p class="text-gray-500 mt-2">Anda tidak memiliki akses ke halaman ini</p></div>';
+        require __DIR__ . '/../layout/footer.php';
+        exit;
     }
 
     $_SESSION['user_role'] = $user['role'];

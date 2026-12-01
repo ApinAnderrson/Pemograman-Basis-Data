@@ -23,7 +23,19 @@ set_exception_handler(function ($e) {
     } elseif ($e instanceof PDOException && $e->getCode() === '23000') {
         $message = 'Data duplikat atau masih terkait dengan data lain.';
     } elseif ($e instanceof PDOException) {
-        $message = 'Database gagal diakses. Periksa config.php dan pastikan MySQL berjalan.';
+        // Pesan sesuai penyebab yang paling sering terjadi
+        $code = $e->errorInfo[1] ?? $e->getCode();
+        if ($code == 2002) {
+            $message = 'Tidak bisa terhubung ke MySQL. Pastikan MySQL sudah di-Start di XAMPP dan port di config/database.php sama dengan port MySQL (biasanya 3306).';
+        } elseif ($code == 1049 || $code == 1044) {
+            $message = 'Database belum ada (atau user MySQL tidak punya akses). Buat database "smpdb" di phpMyAdmin lalu impor database/smpdb.sql.';
+        } elseif ($code == 1045) {
+            $message = 'Username atau password MySQL salah. Periksa config/database.php.';
+        } elseif ($code == 1146 || $code == 1054) {
+            $message = 'Tabel database belum lengkap. Impor database/smpdb.sql, atau jalankan database/update_booking_website.sql untuk database lama.';
+        } else {
+            $message = 'Database gagal diakses. Periksa config/database.php dan pastikan MySQL berjalan.';
+        }
     } else {
         $message = 'Terjadi kesalahan pada server.';
     }

@@ -55,7 +55,7 @@ $services = [
 ];
 
 // price dalam rupiah (angka saja), 0 = tampil "Rp [HARGA]"
-$treatments = [
+$popularServices = [
     ['name' => 'Cek & Diagnosa',          'price' => 25000,  'desc' => 'Cari tahu kerusakan sebelum diperbaiki', 'img' => 'servis-diagnosa.jpg'],
     ['name' => 'Ganti Gear & Bearing',    'price' => 60000,  'desc' => 'Mobil kembali jalan halus',              'img' => 'servis-gear.jpg'],
     ['name' => 'Perbaikan Chassis Tamiya', 'price' => 55000, 'desc' => 'Chassis retak atau patah',               'img' => 'servis-chassis.jpg'],

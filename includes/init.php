@@ -35,7 +35,7 @@ set_exception_handler(function ($e) {
         } elseif ($code == 1045) {
             $message = 'Username atau password MySQL salah. Periksa config/database.php.';
         } elseif ($code == 1146 || $code == 1054) {
-            $message = 'Tabel database belum ada atau masih versi lama (spa). Buat database baru lalu impor database/bengkel_rc.sql.';
+            $message = 'Tabel database belum ada atau masih versi lama. Buat database baru lalu impor database/bengkel_rc.sql.';
         } else {
             $message = 'Database gagal diakses. Periksa config/database.php dan pastikan MySQL berjalan.';
         }

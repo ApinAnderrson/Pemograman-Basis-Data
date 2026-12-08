@@ -9,7 +9,7 @@ function start_session()
 
     // Satu session untuk seluruh aplikasi (website dan folder admin/)
     $path = app_folder();
-    session_name('spa_native_session');
+    session_name('bengkel_session');
     session_start([
         'use_strict_mode' => true,
         'use_only_cookies' => true,

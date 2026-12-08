@@ -3,9 +3,9 @@
 // Jika MySQL di XAMPP kamu memakai port lain (lihat XAMPP Control Panel), ubah 'port'.
 
 return [
-    'host'     => getenv('SPA_DB_HOST') ?: '127.0.0.1',
-    'port'     => getenv('SPA_DB_PORT') ?: '3306',
-    'database' => getenv('SPA_DB_NAME') ?: 'bengkel_rc',
-    'username' => getenv('SPA_DB_USER') ?: 'root',
-    'password' => getenv('SPA_DB_PASSWORD') ?: '',
+    'host'     => getenv('BENGKEL_DB_HOST') ?: '127.0.0.1',
+    'port'     => getenv('BENGKEL_DB_PORT') ?: '3306',
+    'database' => getenv('BENGKEL_DB_NAME') ?: 'bengkel_rc',
+    'username' => getenv('BENGKEL_DB_USER') ?: 'root',
+    'password' => getenv('BENGKEL_DB_PASSWORD') ?: '',
 ];

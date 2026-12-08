@@ -267,7 +267,7 @@ $orderStatus = get_param('order');
   </div>
 </section>
 
-<!-- ================= POPULAR TREATMENTS ================= -->
+<!-- ================= SERVIS TERPOPULER ================= -->
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
     <div class="flex flex-wrap items-end justify-between gap-4 mb-8" data-animate="fade-up">
@@ -275,7 +275,7 @@ $orderStatus = get_param('order');
       <a href="#layanan" class="inline-flex items-center gap-1.5 text-sm hover:text-clay">Lihat Semua <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      <?php foreach ($treatments as $i => $t): ?>
+      <?php foreach ($popularServices as $i => $t): ?>
         <article class="group bg-white rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
           <div class="h-48 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($t['img'], 'Foto ' . $t['name'], '', ['#D3DAE4', '#C5CEDA', '#B8C2D0', '#CCD4DF'][$i % 4]) ?></div></div>
           <div class="p-5">

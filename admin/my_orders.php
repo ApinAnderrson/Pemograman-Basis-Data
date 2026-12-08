@@ -49,14 +49,14 @@ require __DIR__ . '/layout/header.php';
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 border-b border-gray-200 text-left text-xs font-semibold text-gray-500 uppercase">
-                        <tr><th class="px-4 py-3">Kode</th><th class="px-4 py-3">Customer</th><th class="px-4 py-3">Unit</th><th class="px-4 py-3">Layanan</th><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Waktu</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Aksi</th></tr>
+                        <tr><th class="px-4 py-3">Kode</th><th class="px-4 py-3">Customer</th><th class="px-4 py-3">Kendaraan</th><th class="px-4 py-3">Layanan</th><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Waktu</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Aksi</th></tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-gray-700">
                         <?php foreach ($result['data'] as $row): ?>
                             <tr>
                                 <td class="px-4 py-3 font-mono text-xs font-semibold text-primary-600"><?= esc($row['order_code']) ?></td>
                                 <td class="px-4 py-3"><?= esc($row['customer_name'] ?? '-') ?></td>
-                                <td class="px-4 py-3"><?= esc($row['unit_name'] ?: '-') ?></td>
+                                <td class="px-4 py-3"><?= esc(vehicle_text($row)) ?></td>
                                 <td class="px-4 py-3"><?= esc($row['service_names'] ?: $row['service_name']) ?></td>
                                 <td class="px-4 py-3 whitespace-nowrap"><?= tanggal($row['order_date']) ?></td>
                                 <td class="px-4 py-3 whitespace-nowrap"><?= jam($row['start_time']) ?> - <?= jam($row['end_time']) ?></td>

@@ -5,7 +5,7 @@
 return [
     'host'     => getenv('BENGKEL_DB_HOST') ?: '127.0.0.1',
     'port'     => getenv('BENGKEL_DB_PORT') ?: '3306',
-    'database' => getenv('BENGKEL_DB_NAME') ?: 'bengkel_rc',
+    'database' => getenv('BENGKEL_DB_NAME') ?: 'bengkel_mobil',
     'username' => getenv('BENGKEL_DB_USER') ?: 'root',
     'password' => getenv('BENGKEL_DB_PASSWORD') ?: '',
 ];

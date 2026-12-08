@@ -46,6 +46,7 @@ if (!empty($_POST['website'])) {
 $name = post('name');
 $phone = normalize_phone(post('phone'));
 $unitName = post('unit_name');
+$plate = format_plate(post('plate_number'));
 $serviceId = (int) post('service_id');
 $date = post('date');
 $time = post('time');
@@ -58,7 +59,10 @@ if (mb_strlen($name) < 2 || mb_strlen($name) > 80) {
     $errors[] = 'Nama wajib diisi.';
 }
 if ($unitName === '' || mb_strlen($unitName) > 150) {
-    $errors[] = 'Isi unit mobil-mobilan yang mau diservis.';
+    $errors[] = 'Isi merk dan tipe mobil yang mau diservis.';
+}
+if (!preg_match('/^[A-Z0-9 ]{3,15}$/', $plate)) {
+    $errors[] = 'Plat nomor tidak valid.';
 }
 if (!preg_match('/^08[0-9]{7,12}$/', $phone)) {
     $errors[] = 'Nomor WhatsApp tidak valid.';
@@ -69,8 +73,8 @@ if (!$service) {
 if (!is_valid_date($date) || $date < date('Y-m-d')) {
     $errors[] = 'Tanggal tidak valid.';
 }
-if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time) || $time < '10:00' || $time > '20:00') {
-    $errors[] = 'Jam order antara 10.00 - 20.00.';
+if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time) || $time < '08:00' || $time > '16:00') {
+    $errors[] = 'Jam kedatangan antara 08.00 - 16.00.';
 } elseif ($date === date('Y-m-d') && $time <= date('H:i')) {
     $errors[] = 'Jam order hari ini sudah lewat.';
 }
@@ -83,7 +87,7 @@ if ($errors) {
 
 $endTime = date('H:i:s', strtotime($time) + $service['duration_minutes'] * 60);
 
-$order = db_transaction(function () use ($name, $phone, $unitName, $service, $date, $time, $endTime, $note) {
+$order = db_transaction(function () use ($name, $phone, $unitName, $plate, $service, $date, $time, $endTime, $note) {
     // Cari customer dengan nomor yang sama, atau buat baru
     $customer = fetch_one(
         'SELECT * FROM customers WHERE deleted_at IS NULL AND phone IN (?, ?, ?) ORDER BY id LIMIT 1',
@@ -110,6 +114,7 @@ $order = db_transaction(function () use ($name, $phone, $unitName, $service, $da
         'workbench_id' => null,
         'service_id' => $service['id'],
         'unit_name' => $unitName,
+        'plate_number' => $plate,
         'status' => 'pending',
         'order_date' => $date,
         'start_time' => $time,
@@ -135,7 +140,7 @@ $order = db_transaction(function () use ($name, $phone, $unitName, $service, $da
     ]);
 
     // Notifikasi ke owner dan staff
-    $message = "Order servis online {$row['order_code']} dari {$customer['name']}: {$unitName} ({$service['name']}) pada "
+    $message = "Order servis online {$row['order_code']} dari {$customer['name']}: {$unitName} {$plate} ({$service['name']}) pada "
         . tanggal($date) . ' jam ' . $time . '. Pilih mekanik lalu konfirmasi.';
     foreach (fetch_all("SELECT id FROM users WHERE role IN ('owner', 'staff') AND is_active = 1 AND deleted_at IS NULL") as $user) {
         create_notification($user['id'], 'Order Online Baru', $message, 'order', $orderId);
@@ -145,18 +150,18 @@ $order = db_transaction(function () use ($name, $phone, $unitName, $service, $da
 });
 
 // (Opsional) email ke admin, aktif jika server mendukung mail()
-$body = "Order baru {$order['order_code']}\n\nNama: $name\nWA: $phone\nUnit: $unitName\nLayanan: {$service['name']}\n"
+$body = "Order baru {$order['order_code']}\n\nNama: $name\nWA: $phone\nMobil: $unitName ($plate)\nLayanan: {$service['name']}\n"
     . 'Jadwal: ' . tanggal($date) . ", $time\nCatatan: " . ($note ?: '-');
 @mail($site['email'], "Order Baru {$order['order_code']} - {$service['name']}", $body, 'Content-Type: text/plain; charset=UTF-8');
 
 // Link WhatsApp ke admin dengan pesan otomatis
-$waText = "Halo {$site['name']}, saya ingin servis mobil-mobilan:\n"
-    . "• Nama: $name\n• Unit: $unitName\n• Layanan: {$service['name']}\n• Jadwal: " . tanggal($date) . ", jam $time\n"
+$waText = "Halo {$site['name']}, saya ingin booking servis mobil:\n"
+    . "• Nama: $name\n• Mobil: $unitName\n• Plat: $plate\n• Layanan: {$service['name']}\n• Jadwal: " . tanggal($date) . ", jam $time\n"
     . ($note ? "• Keluhan: $note\n" : '')
     . "Kode order: {$order['order_code']}";
 $waLink = 'https://wa.me/' . $site['whatsapp'] . '?text=' . rawurlencode($waText);
 
-respond(true, "Order {$order['order_code']} terkirim! Kamu akan diarahkan ke WhatsApp untuk konfirmasi.", [
+respond(true, "Booking {$order['order_code']} terkirim! Kamu akan diarahkan ke WhatsApp untuk konfirmasi.", [
     'id' => $order['order_code'],
     'whatsapp' => $waLink,
     'csrf' => csrf_token(),

@@ -204,6 +204,22 @@ function stars($rating)
     return $html . '</span>';
 }
 
+// Rapikan plat nomor: huruf besar dan satu spasi, misalnya "b 1234  abc" -> "B 1234 ABC".
+function format_plate($plate)
+{
+    return strtoupper(trim(preg_replace('/\s+/', ' ', (string) $plate)));
+}
+
+// Kendaraan + plat nomor, misalnya "Toyota Avanza 2019 (B 1234 ABC)".
+function vehicle_text($row)
+{
+    $text = $row['unit_name'] ?: '-';
+    if (!empty($row['plate_number'])) {
+        $text .= ' (' . $row['plate_number'] . ')';
+    }
+    return $text;
+}
+
 // Pesan error di bawah input form.
 function field_error($errors, $field)
 {

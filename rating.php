@@ -86,7 +86,7 @@ if (!$blocked && is_post()) {
 
             <div class="bg-gray-50 rounded-xl p-4 mb-6 text-left space-y-2 text-sm">
                 <div class="flex justify-between"><span class="text-gray-500">Customer</span><span class="font-medium text-gray-800"><?= esc($order['customer_name']) ?></span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Unit</span><span class="font-medium text-gray-800"><?= esc($order['unit_name'] ?: '-') ?></span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Kendaraan</span><span class="font-medium text-gray-800"><?= esc(vehicle_text($order)) ?></span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Layanan</span><span class="font-medium text-gray-800"><?= esc($order['service_names'] ?: $order['service_name']) ?></span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Mekanik</span><span class="font-medium text-gray-800"><?= esc($order['mechanic_name'] ?? '-') ?></span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Tanggal</span><span class="font-medium text-gray-800"><?= tanggal($order['order_date']) ?></span></div>

@@ -1,5 +1,5 @@
 <?php
-// Halaman depan: company profile bengkel mobil-mobilan.
+// Halaman depan: company profile bengkel mobil.
 // Form order di bawah dikirim ke order.php dan langsung masuk ke database sistem bengkel.
 require_once __DIR__ . '/includes/init.php';
 require_once __DIR__ . '/config/website.php';
@@ -7,7 +7,7 @@ require_once __DIR__ . '/includes/website_helpers.php';
 
 $waLink = 'https://wa.me/' . $site['whatsapp'];
 
-// Pilihan layanan untuk form order, dikelompokkan per kategori
+// Pilihan layanan untuk form booking, dikelompokkan per kategori
 $orderServices = fetch_all(
     'SELECT services.id, services.name, services.duration_minutes, services.price, categories.name AS category_name
      FROM services
@@ -83,8 +83,8 @@ $orderStatus = get_param('order');
 <!-- ================= TOP BAR ================= -->
 <div class="hero-in bg-espresso text-[#E9ECF1] text-xs tracking-wider" data-from="down">
   <div class="max-w-7xl mx-auto px-5 md:px-8 flex flex-wrap items-center justify-between gap-3 min-h-10">
-    <span>MAINAN RUSAK? JANGAN DIBUANG, BAWA KE GARASI</span>
-    <a href="#order" class="inline-flex items-center gap-1.5 py-2 hover:text-white">ORDER SEKARANG <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
+    <span>SERVIS RUTIN HARI INI, PERJALANAN AMAN ESOK HARI</span>
+    <a href="#order" class="inline-flex items-center gap-1.5 py-2 hover:text-white">BOOKING SERVIS <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
   </div>
 </div>
 
@@ -129,15 +129,15 @@ $orderStatus = get_param('order');
 <section id="beranda" class="pt-6 pb-20">
   <div class="max-w-7xl mx-auto px-5 md:px-8 grid lg:grid-cols-2 gap-14 items-center">
     <div>
-      <p class="hero-in text-xs tracking-[.18em] uppercase text-clay" data-from="up" data-delay="200">RC · Tamiya · Diecast</p>
+      <p class="hero-in text-xs tracking-[.18em] uppercase text-clay" data-from="up" data-delay="200">Servis · Tune Up · Body & Cat</p>
       <h1 class="hero-in font-serif text-[52px] sm:text-7xl xl:text-[88px] leading-[1.02] mt-5" data-from="up" data-delay="350">
-        Rusak?<br>Kami Perbaiki.<br><em class="text-clay">Ngebut Lagi.</em>
+        Mobil Nyaman,<br>Perjalanan<br><em class="text-clay">Aman.</em>
       </h1>
       <p class="hero-in text-muted text-[17px] leading-relaxed max-w-md mt-6" data-from="up" data-delay="550"><?= e($site['desc']) ?></p>
 
       <div class="hero-in flex flex-wrap items-center gap-5 mt-8" data-from="up" data-delay="700">
         <a href="#order" class="inline-flex items-center gap-2.5 bg-espresso text-cream px-6 h-12 rounded-lg text-sm font-medium hover:bg-cocoa hover:-translate-y-0.5 transition">
-          Order Servis <?= icon('arrow', 'w-4 h-4') ?>
+          Booking Servis <?= icon('arrow', 'w-4 h-4') ?>
         </a>
         <a href="#cerita" class="inline-flex items-center gap-3 text-sm font-medium group">
           <span class="w-11 h-11 rounded-full border border-espresso inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition"><?= icon('play', 'w-3.5 h-3.5') ?></span>
@@ -153,7 +153,7 @@ $orderStatus = get_param('order');
         </div>
         <div>
           <div class="font-serif text-2xl font-semibold"><?= $stats[0]['value'] . e($stats[0]['suffix']) ?></div>
-          <div class="text-muted text-sm">Unit Diperbaiki</div>
+          <div class="text-muted text-sm">Mobil Diservis</div>
         </div>
       </div>
     </div>
@@ -171,7 +171,7 @@ $orderStatus = get_param('order');
         <div class="hero-in absolute -left-4 sm:-left-7 bottom-9" data-from="zoom" data-delay="1050">
           <div class="animate-float flex items-center gap-3.5 bg-white px-4 py-3.5 rounded-2xl shadow-soft">
             <span class="w-10 h-10 rounded-full bg-linen text-clay inline-flex items-center justify-center"><?= icon('wrench') ?></span>
-            <span class="text-xs font-semibold tracking-wider leading-snug">GARANSI<br>SERVIS 7 HARI</span>
+            <span class="text-xs font-semibold tracking-wider leading-snug">GARANSI<br>SERVIS 30 HARI</span>
           </div>
         </div>
       </div>
@@ -212,8 +212,8 @@ $orderStatus = get_param('order');
     <div class="h-[400px] rounded-2xl overflow-hidden" data-animate="fade-left"><?= img('bengkel.jpg', 'Foto suasana bengkel', '', '#C9D1DD') ?></div>
     <div data-animate="fade-up" data-delay="120">
       <p class="text-xs tracking-[.18em] uppercase text-clay">Tentang Kami</p>
-      <h2 class="font-serif text-4xl leading-tight mt-3.5">Bengkel Khusus<br><em class="text-clay">Mobil-Mobilan</em></h2>
-      <p class="text-muted leading-relaxed mt-5 mb-7">Di Garasi Mini RC, kami percaya setiap mainan punya cerita. Mobil RC kesayangan, Tamiya andalan lomba, sampai diecast koleksi lama kami perbaiki dengan teliti, pakai part yang tepat, dan selalu dijelaskan dulu sebelum dikerjakan.</p>
+      <h2 class="font-serif text-4xl leading-tight mt-3.5">Bengkel Mobil<br><em class="text-clay">yang Bisa Dipercaya</em></h2>
+      <p class="text-muted leading-relaxed mt-5 mb-7">Prima Motor melayani servis semua merk mobil, dari ganti oli dan servis berkala sampai perbaikan mesin, kaki-kaki, AC, kelistrikan, dan body. Setiap kerusakan kami jelaskan dulu beserta perkiraan biayanya, baru dikerjakan setelah kamu setuju.</p>
       <a href="#layanan" class="inline-flex items-center gap-2.5 bg-espresso text-cream px-6 h-12 rounded-lg text-sm font-medium hover:bg-cocoa transition">Selengkapnya <?= icon('arrow', 'w-4 h-4') ?></a>
     </div>
     <div class="grid grid-cols-2 gap-x-6 gap-y-7 md:col-span-2 lg:col-span-1 lg:border-l border-line lg:pl-8" data-animate="fade-right" data-delay="240">
@@ -235,12 +235,31 @@ $orderStatus = get_param('order');
       <a href="#layanan" class="inline-flex items-center gap-1.5 text-sm hover:text-clay">Lihat Semua <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <?php
+      // Kartu "Layanan Kami". img = nama file foto di assets/img/.
+      // Samakan name dengan nama layanan di admin > Layanan supaya tombol panah memilih layanan itu di form booking.
+      $services = [
+          ['name' => 'Servis Berkala 10.000 km', 'desc' => 'Ganti oli, filter, cek 30 titik',  'img' => 'layanan-servis.jpg', 'label' => 'Foto servis berkala'],
+          ['name' => 'Spooring & Balancing',     'desc' => 'Setir lurus, ban awet',            'img' => 'layanan-kaki.jpg',   'label' => 'Foto spooring'],
+          ['name' => 'Servis AC Mobil',          'desc' => 'AC kembali dingin',                'img' => 'layanan-ac.jpg',     'label' => 'Foto servis AC'],
+          ['name' => 'Ketok & Dempul Penyok',    'desc' => 'Body penyok jadi mulus',           'img' => 'layanan-body.jpg',   'label' => 'Foto ketok magic'],
+      ];
+      ?>
       <?php foreach ($services as $i => $s): ?>
         <article class="group bg-white rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
-          <div class="h-60 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($s['img'], $s['label'], '', ['#D3DAE4', '#C5CEDA', '#B8C2D0', '#CCD4DF'][$i % 4]) ?></div></div>
+          <div class="h-60 overflow-hidden">
+            <?php if (is_file(__DIR__ . '/assets/img/' . $s['img'])): ?>
+              <img src="assets/img/<?= e($s['img']) ?>" alt="<?= e($s['label']) ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+            <?php else: ?>
+              <div class="w-full h-full flex items-center justify-center bg-[#D3DAE4] text-xs text-muted"><?= e($s['label']) ?></div>
+            <?php endif; ?>
+          </div>
           <div class="p-5 flex items-center justify-between gap-3">
-            <div><h3 class="font-semibold"><?= e($s['name']) ?></h3><p class="text-muted text-sm mt-1"><?= e($s['desc']) ?></p></div>
-            <a href="#order" data-service="<?= e($s['name']) ?>" class="w-11 h-11 shrink-0 rounded-full border border-line inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition" aria-label="Order <?= e($s['name']) ?>"><?= icon('arrow', 'w-4 h-4') ?></a>
+            <div>
+              <h3 class="font-semibold"><?= e($s['name']) ?></h3>
+              <p class="text-muted text-sm mt-1"><?= e($s['desc']) ?></p>
+            </div>
+            <a href="#order" data-service="<?= e($s['name']) ?>" class="w-11 h-11 shrink-0 rounded-full border border-line inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition" aria-label="Booking <?= e($s['name']) ?>"><?= icon('arrow', 'w-4 h-4') ?></a>
           </div>
         </article>
       <?php endforeach; ?>
@@ -253,15 +272,15 @@ $orderStatus = get_param('order');
   <div class="max-w-7xl mx-auto px-5 md:px-8">
     <div class="rounded-3xl overflow-hidden bg-cocoa text-cream grid md:grid-cols-2 min-h-[380px]" data-animate="zoom">
       <div class="p-10 md:p-14 flex flex-col justify-center">
-        <h2 class="font-serif text-4xl md:text-5xl leading-tight">Dari Meja Servis<br>Kembali ke Lintasan</h2>
-        <p class="text-[#C9D1DD] leading-relaxed max-w-sm mt-4 mb-7">Setiap unit dicek, dibongkar, diperbaiki, lalu dites jalan sebelum diserahkan kembali ke kamu.</p>
-        <div><a href="#order" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Order Servis <?= icon('arrow', 'w-4 h-4') ?></a></div>
+        <h2 class="font-serif text-4xl md:text-5xl leading-tight">Diperiksa Teliti,<br>Dikerjakan Rapi</h2>
+        <p class="text-[#C9D1DD] leading-relaxed max-w-sm mt-4 mb-7">Setiap mobil dicek, diperbaiki, lalu di-test drive sebelum diserahkan kembali ke kamu.</p>
+        <div><a href="#order" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Booking Servis <?= icon('arrow', 'w-4 h-4') ?></a></div>
       </div>
       <div class="relative min-h-[300px]">
         <?= img('banner-video.jpg', 'Foto/video proses servis', '', '#2B3445') ?>
         <!-- Ganti href dengan link YouTube/Instagram video brand -->
         <a href="#" class="animate-pulse-ring absolute inset-0 m-auto w-[76px] h-[76px] rounded-full bg-white text-espresso inline-flex items-center justify-center" aria-label="Putar video"><?= icon('play', 'w-6 h-6') ?></a>
-        <div class="absolute right-8 top-1/2 -translate-y-1/2 flex flex-col gap-3.5 text-xs tracking-[.3em] text-[#E9ECF1] text-right"><span>CEK</span><span>PERBAIKI</span><span>TES JALAN</span></div>
+        <div class="absolute right-8 top-1/2 -translate-y-1/2 flex flex-col gap-3.5 text-xs tracking-[.3em] text-[#E9ECF1] text-right"><span>CEK</span><span>SERVIS</span><span>TEST DRIVE</span></div>
       </div>
     </div>
   </div>
@@ -275,14 +294,29 @@ $orderStatus = get_param('order');
       <a href="#layanan" class="inline-flex items-center gap-1.5 text-sm hover:text-clay">Lihat Semua <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <?php
+      // Kartu "Servis Terpopuler". price = angka saja (rupiah), img = nama file foto di assets/img/.
+      $popularServices = [
+          ['name' => 'Ganti Oli Mesin',        'price' => 50000,  'desc' => 'Jasa ganti oli & filter, 30 menit selesai', 'img' => 'servis-oli.jpg'],
+          ['name' => 'Tune Up Mesin',          'price' => 300000, 'desc' => 'Mesin halus, tarikan enteng, irit bensin',  'img' => 'servis-tuneup.jpg'],
+          ['name' => 'Ganti Kampas Rem',       'price' => 120000, 'desc' => 'Rem pakem, tidak bunyi',                   'img' => 'servis-rem.jpg'],
+          ['name' => 'Scan & Diagnosa OBD',    'price' => 100000, 'desc' => 'Lampu check engine menyala? Cek di sini',  'img' => 'servis-scan.jpg'],
+      ];
+      ?>
       <?php foreach ($popularServices as $i => $t): ?>
         <article class="group bg-white rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
-          <div class="h-48 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($t['img'], 'Foto ' . $t['name'], '', ['#D3DAE4', '#C5CEDA', '#B8C2D0', '#CCD4DF'][$i % 4]) ?></div></div>
+          <div class="h-48 overflow-hidden">
+            <?php if (is_file(__DIR__ . '/assets/img/' . $t['img'])): ?>
+              <img src="assets/img/<?= e($t['img']) ?>" alt="Foto <?= e($t['name']) ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+            <?php else: ?>
+              <div class="w-full h-full flex items-center justify-center bg-[#D3DAE4] text-xs text-muted">Foto <?= e($t['name']) ?></div>
+            <?php endif; ?>
+          </div>
           <div class="p-5">
             <h3 class="font-semibold"><?= e($t['name']) ?></h3>
             <div class="flex items-center justify-between gap-2 mt-2.5">
-              <span class="font-serif text-xl text-clay"><?= harga($t['price']) ?></span>
-              <a href="#order" data-service="<?= e($t['name']) ?>" class="w-11 h-11 rounded-full border border-line inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition" aria-label="Order <?= e($t['name']) ?>"><?= icon('arrow', 'w-4 h-4') ?></a>
+              <span class="font-serif text-xl text-clay">Rp <?= number_format($t['price'], 0, ',', '.') ?></span>
+              <a href="#order" data-service="<?= e($t['name']) ?>" class="w-11 h-11 rounded-full border border-line inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition" aria-label="Booking <?= e($t['name']) ?>"><?= icon('arrow', 'w-4 h-4') ?></a>
             </div>
             <p class="text-muted text-xs mt-1.5"><?= e($t['desc']) ?></p>
           </div>
@@ -295,10 +329,10 @@ $orderStatus = get_param('order');
 <!-- ================= NATURAL CARE ================= -->
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-5">
-    <div class="min-h-[320px] rounded-3xl overflow-hidden" data-animate="fade-left"><?= img('sparepart.jpg', 'Foto sparepart: dinamo, gear, bearing', '', '#B8C2D0') ?></div>
+    <div class="min-h-[320px] rounded-3xl overflow-hidden" data-animate="fade-left"><?= img('sparepart.jpg', 'Foto sparepart: oli, filter, kampas rem', '', '#B8C2D0') ?></div>
     <div class="rounded-3xl bg-[#E1E6ED] p-10 md:p-12 flex flex-col justify-center" data-animate="fade-right" data-delay="120">
       <h2 class="font-serif text-3xl md:text-4xl leading-tight tracking-wide">PART TEPAT<br>HASIL MANTAP</h2>
-      <p class="text-muted leading-relaxed mt-4 mb-6 max-w-sm">Dinamo, gear, bearing, baterai, sampai cat body tersedia di bengkel, jadi servis tidak perlu menunggu lama.</p>
+      <p class="text-muted leading-relaxed mt-4 mb-6 max-w-sm">Oli, filter, kampas rem, aki, sampai sparepart kaki-kaki tersedia di bengkel, jadi servis tidak perlu menunggu lama.</p>
       <div><a href="#paket" class="inline-flex items-center gap-2.5 bg-espresso text-cream px-6 h-12 rounded-lg text-sm font-medium hover:bg-cocoa transition">Lihat Paket Servis <?= icon('arrow', 'w-4 h-4') ?></a></div>
       <div class="flex flex-wrap gap-5 mt-8 text-sm text-cocoa">
         <span class="inline-flex items-center gap-2"><?= icon('shield', 'w-[18px] h-[18px]') ?>Bergaransi</span>
@@ -312,7 +346,7 @@ $orderStatus = get_param('order');
 <!-- ================= WHY US ================= -->
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
-    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Kenapa Servis di Garasi Mini RC?</h2><p class="text-muted mt-2">Mainan kesayanganmu ditangani dengan serius.</p></div>
+    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Kenapa Servis di Prima Motor?</h2><p class="text-muted mt-2">Mobilmu ditangani dengan serius, harganya jelas di depan.</p></div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
       <?php foreach ($whyUs as $i => $w): ?>
         <div class="bg-linen rounded-2xl p-6 flex gap-4 items-start hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
@@ -331,10 +365,10 @@ $orderStatus = get_param('order');
       <div class="p-10 md:p-14 flex flex-col justify-center">
         <p class="text-sm tracking-[.14em] text-[#C9D1DD]">PENAWARAN SPESIAL</p>
         <h2 class="font-serif text-4xl md:text-5xl leading-tight mt-3">Diskon <?= e($site['promo']) ?><br>Servis Pertama</h2>
-        <p class="text-[#C9D1DD] leading-relaxed mt-4 mb-7 max-w-sm">Bawa mobil-mobilan kamu dan dapatkan potongan harga untuk servis pertama.</p>
+        <p class="text-[#C9D1DD] leading-relaxed mt-4 mb-7 max-w-sm">Booking servis lewat website dan dapatkan potongan harga jasa untuk servis pertama.</p>
         <div><a href="#order" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Klaim Promo <?= icon('arrow', 'w-4 h-4') ?></a></div>
       </div>
-      <div class="min-h-[280px]"><?= img('promo.jpg', 'Foto pelanggan menerima RC selesai servis', '', '#3B4558') ?></div>
+      <div class="min-h-[280px]"><?= img('promo.jpg', 'Foto pelanggan menerima mobil selesai servis', '', '#3B4558') ?></div>
     </div>
   </div>
 </section>
@@ -342,7 +376,7 @@ $orderStatus = get_param('order');
 <!-- ================= TESTIMONIALS ================= -->
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
-    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Kata Pelanggan Kami</h2><p class="text-muted mt-2">Mainan nyata. Hasil nyata.</p></div>
+    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Kata Pelanggan Kami</h2><p class="text-muted mt-2">Pelanggan nyata. Hasil nyata.</p></div>
     <div class="grid md:grid-cols-3 gap-6">
       <?php foreach ($testimonials as $i => $t): ?>
         <figure class="bg-white rounded-2xl p-7 flex flex-col gap-5" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
@@ -385,13 +419,13 @@ $orderStatus = get_param('order');
   </div>
 </section>
 
-<!-- ================= ORDER ================= -->
+<!-- ================= BOOKING SERVIS ================= -->
 <section id="order" class="pb-24 scroll-mt-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
     <div class="rounded-3xl overflow-hidden bg-[#161B26] text-cream grid lg:grid-cols-2" data-animate="zoom">
       <div class="p-10 md:p-14 flex flex-col justify-center">
-        <h2 class="font-serif text-4xl md:text-[46px] leading-tight">Mainan Rusak?<br><em>Order Servis Sekarang.</em></h2>
-        <p class="text-[#C9D1DD] mt-4">Isi form di samping, ceritakan kerusakannya. Tim kami akan konfirmasi jadwal dan perkiraan biaya lewat WhatsApp.</p>
+        <h2 class="font-serif text-4xl md:text-[46px] leading-tight">Waktunya Servis?<br><em>Booking Sekarang.</em></h2>
+        <p class="text-[#C9D1DD] mt-4">Isi form di samping, pilih layanan dan jadwal datang. Tim kami akan konfirmasi lewat WhatsApp, jadi kamu tidak perlu antre.</p>
         <p class="text-[#C9D1DD] text-sm mt-6"><?= e($site['hours']) ?></p>
       </div>
 
@@ -403,8 +437,11 @@ $orderStatus = get_param('order');
         <label class="flex flex-col gap-1.5 text-sm font-medium">Nama lengkap
           <input name="name" required maxlength="80" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="Nama kamu">
         </label>
-        <label class="flex flex-col gap-1.5 text-sm font-medium">Unit mobil-mobilan
-          <input name="unit_name" required maxlength="150" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="Misal: RC Traxxas Slash, Tamiya Avante">
+        <label class="flex flex-col gap-1.5 text-sm font-medium">Mobil (merk, tipe, tahun)
+          <input name="unit_name" required maxlength="150" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="Misal: Toyota Avanza 2019">
+        </label>
+        <label class="flex flex-col gap-1.5 text-sm font-medium">Plat nomor
+          <input name="plate_number" required maxlength="15" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay uppercase" placeholder="B 1234 ABC">
         </label>
         <label class="flex flex-col gap-1.5 text-sm font-medium">No. WhatsApp
           <input name="phone" required inputmode="tel" maxlength="20" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="08xxxxxxxxxx">
@@ -424,23 +461,23 @@ $orderStatus = get_param('order');
         <label class="flex flex-col gap-1.5 text-sm font-medium">Tanggal
           <input type="date" name="date" required min="<?= date('Y-m-d') ?>" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay">
         </label>
-        <label class="flex flex-col gap-1.5 text-sm font-medium">Jam
-          <input type="time" name="time" required min="10:00" max="20:00" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay">
+        <label class="flex flex-col gap-1.5 text-sm font-medium">Jam datang
+          <input type="time" name="time" required min="08:00" max="16:00" class="h-12 rounded-lg border border-line bg-white px-4 font-normal focus:outline-none focus:ring-2 focus:ring-clay">
         </label>
-        <label class="flex flex-col gap-1.5 text-sm font-medium sm:col-span-2">Keluhan / kerusakan
-          <textarea name="note" rows="3" maxlength="500" class="rounded-lg border border-line bg-white px-4 py-3 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="Ceritakan kerusakannya, misal: roda belakang tidak berputar, baterai cepat habis"></textarea>
+        <label class="flex flex-col gap-1.5 text-sm font-medium sm:col-span-2">Keluhan (opsional)
+          <textarea name="note" rows="3" maxlength="500" class="rounded-lg border border-line bg-white px-4 py-3 font-normal focus:outline-none focus:ring-2 focus:ring-clay" placeholder="Misal: mesin brebet saat dingin, AC kurang dingin, rem bunyi"></textarea>
         </label>
 
         <?php if ($orderStatus === 'success'): ?>
-          <div id="formMsg" class="sm:col-span-2 text-sm rounded-lg px-4 py-3 bg-[#E4EFE2] text-[#2F5A2B]" role="status">Order terkirim! Tim kami akan menghubungi kamu lewat WhatsApp.</div>
+          <div id="formMsg" class="sm:col-span-2 text-sm rounded-lg px-4 py-3 bg-[#E4EFE2] text-[#2F5A2B]" role="status">Booking terkirim! Tim kami akan menghubungi kamu lewat WhatsApp.</div>
         <?php elseif ($orderStatus === 'error'): ?>
-          <div id="formMsg" class="sm:col-span-2 text-sm rounded-lg px-4 py-3 bg-[#F6E1DC] text-[#8A2E1F]" role="status">Order gagal dikirim. Periksa kembali isian form.</div>
+          <div id="formMsg" class="sm:col-span-2 text-sm rounded-lg px-4 py-3 bg-[#F6E1DC] text-[#8A2E1F]" role="status">Booking gagal dikirim. Periksa kembali isian form.</div>
         <?php else: ?>
           <div id="formMsg" class="sm:col-span-2 text-sm hidden" role="status" aria-live="polite"></div>
         <?php endif; ?>
 
         <button type="submit" class="sm:col-span-2 inline-flex justify-center items-center gap-2.5 bg-espresso text-cream h-12 rounded-lg font-medium hover:bg-cocoa transition disabled:opacity-60">
-          <span class="btn-label">Kirim Order</span> <?= icon('arrow', 'w-4 h-4') ?>
+          <span class="btn-label">Kirim Booking</span> <?= icon('arrow', 'w-4 h-4') ?>
         </button>
       </form>
     </div>
@@ -450,7 +487,7 @@ $orderStatus = get_param('order');
 <!-- ================= BLOG ================= -->
 <section id="blog" class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
-    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Tips Perawatan Mobil-Mobilan</h2><p class="text-muted mt-2">Supaya mainan kamu awet dan tetap kencang.</p></div>
+    <div class="mb-8" data-animate="fade-up"><h2 class="font-serif text-4xl">Tips Perawatan Mobil</h2><p class="text-muted mt-2">Supaya mobil tetap sehat dan nyaman dipakai.</p></div>
     <div class="grid md:grid-cols-3 gap-6">
       <?php foreach ($posts as $i => $p): ?>
         <a href="<?= e($p['url']) ?>" class="group block bg-white rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
@@ -471,7 +508,7 @@ $orderStatus = get_param('order');
       <div>
         <div class="font-serif text-[26px] tracking-wider"><?= e($site['name']) ?></div>
         <div class="text-[10px] tracking-[.32em] text-muted mt-1"><?= e($site['tagline']) ?></div>
-        <p class="text-muted text-sm leading-relaxed my-4">Bengkel servis RC, Tamiya, dan diecast.<br>Rusak sedikit atau parah, kami bantu perbaiki.</p>
+        <p class="text-muted text-sm leading-relaxed my-4">Bengkel servis semua merk mobil.<br>Servis rutin, perbaikan, sampai body & cat.</p>
         <p class="text-muted text-sm leading-relaxed mb-4"><?= e($site['address']) ?><br><?= e($site['hours']) ?></p>
         <div class="flex gap-1.5">
           <a href="<?= e($site['instagram']) ?>" target="_blank" rel="noopener" class="w-11 h-11 rounded-full border border-line inline-flex items-center justify-center hover:bg-espresso hover:text-cream transition" aria-label="Instagram"><?= icon('instagram', 'w-[18px] h-[18px]') ?></a>
@@ -481,7 +518,7 @@ $orderStatus = get_param('order');
       </div>
       <?php
       $footerCols = [
-          'Layanan'    => ['Servis RC' => '#layanan', 'Tamiya & Mini 4WD' => '#layanan', 'Body & Cat' => '#layanan', 'Restorasi Diecast' => '#layanan', 'Paket' => '#paket'],
+          'Layanan'    => ['Servis Berkala' => '#layanan', 'Mesin & Kelistrikan' => '#layanan', 'Kaki-kaki & Rem' => '#layanan', 'AC Mobil' => '#layanan', 'Body & Cat' => '#layanan'],
           'Perusahaan' => ['Tentang Kami' => '#tentang', 'Tim Kami' => '#tentang', 'Blog' => '#blog', 'Kontak' => '#kontak', 'Karier' => '#kontak'],
           'Bantuan'    => ['FAQ' => '#kontak', 'Order' => '#order', 'Pembatalan' => '#kontak', 'Kebijakan Privasi' => '#kontak', 'Syarat Layanan' => '#kontak'],
       ];
@@ -495,8 +532,8 @@ $orderStatus = get_param('order');
       <?php endforeach; ?>
     </div>
     <div class="flex flex-wrap justify-between gap-3 border-t border-line mt-12 pt-6 text-xs text-muted">
-      <span>© <?= date('Y') ?> <?= e(APP_NAME) ?> · Bengkel Mobil-Mobilan. All rights reserved.</span>
-      <span class="tracking-[.14em] text-espresso">DARI GARASI KEMBALI KE LINTASAN.</span>
+      <span>© <?= date('Y') ?> <?= e(APP_NAME) ?> · Bengkel & Servis Mobil. All rights reserved.</span>
+      <span class="tracking-[.14em] text-espresso">MOBIL SEHAT, PERJALANAN TENANG.</span>
     </div>
   </div>
 </footer>

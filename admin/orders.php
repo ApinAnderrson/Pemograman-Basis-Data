@@ -43,8 +43,8 @@ if ($status !== '') {
     $params[] = $status;
 }
 if ($search !== '') {
-    $sql .= " AND (orders.order_code LIKE ? ESCAPE '!' OR customers.name LIKE ? ESCAPE '!' OR services.name LIKE ? ESCAPE '!' OR orders.unit_name LIKE ? ESCAPE '!')";
-    $params = array_merge($params, [like_value($search), like_value($search), like_value($search), like_value($search)]);
+    $sql .= " AND (orders.order_code LIKE ? ESCAPE '!' OR customers.name LIKE ? ESCAPE '!' OR services.name LIKE ? ESCAPE '!' OR orders.unit_name LIKE ? ESCAPE '!' OR orders.plate_number LIKE ? ESCAPE '!')";
+    $params = array_merge($params, [like_value($search), like_value($search), like_value($search), like_value($search), like_value($search)]);
 }
 $result = paginate($sql, $params, 'orders.order_date DESC, orders.start_time DESC', get_param('page') ?? 1, 20);
 
@@ -72,7 +72,7 @@ require __DIR__ . '/layout/header.php';
             </div>
             <div class="flex-[2] min-w-[200px]">
                 <label class="block text-xs font-medium text-gray-500 mb-1">Cari</label>
-                <input type="text" name="search" value="<?= esc($search) ?>" placeholder="Cari kode, customer, unit, layanan..." class="<?= $inputClass ?>">
+                <input type="text" name="search" value="<?= esc($search) ?>" placeholder="Cari kode, customer, plat nomor, kendaraan..." class="<?= $inputClass ?>">
             </div>
             <button type="submit" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 rounded-xl text-sm">Filter</button>
             <a href="order_form.php" class="bg-primary-600 hover:bg-primary-700 text-white font-medium py-2.5 px-4 rounded-xl text-sm whitespace-nowrap">+ Order Baru</a>
@@ -89,10 +89,10 @@ require __DIR__ . '/layout/header.php';
                         <tr>
                             <th class="px-4 py-3">Kode</th>
                             <th class="px-4 py-3">Customer</th>
-                            <th class="px-4 py-3">Unit</th>
+                            <th class="px-4 py-3">Kendaraan</th>
                             <th class="px-4 py-3">Layanan</th>
                             <th class="px-4 py-3">Mekanik</th>
-                            <th class="px-4 py-3">Meja Kerja</th>
+                            <th class="px-4 py-3">Stall</th>
                             <th class="px-4 py-3">Tanggal</th>
                             <th class="px-4 py-3">Waktu</th>
                             <th class="px-4 py-3">Status</th>
@@ -105,7 +105,7 @@ require __DIR__ . '/layout/header.php';
                             <tr class="hover:bg-gray-50">
                                 <td class="px-4 py-3"><a href="order_detail.php?id=<?= $row['id'] ?>" class="font-mono text-xs font-semibold text-primary-600"><?= esc($row['order_code']) ?></a></td>
                                 <td class="px-4 py-3"><?= esc($row['customer_name'] ?? '-') ?></td>
-                                <td class="px-4 py-3"><?= esc($row['unit_name'] ?: '-') ?></td>
+                                <td class="px-4 py-3"><?= esc($row['unit_name'] ?: '-') ?><span class="block text-xs font-mono text-gray-500"><?= esc($row['plate_number'] ?? '') ?></span></td>
                                 <td class="px-4 py-3"><?= esc($row['service_names'] ?: ($row['service_name'] ?? '-')) ?></td>
                                 <td class="px-4 py-3"><?= $row['mechanic_name'] ? esc($row['mechanic_name']) : '<span class="text-amber-600 text-xs font-medium">Belum dipilih</span>' ?></td>
                                 <td class="px-4 py-3"><?= esc($row['workbench_name'] ?? '-') ?></td>

@@ -8,7 +8,7 @@ $workbench = null;
 if ($id) {
     $workbench = fetch_one('SELECT * FROM workbenches WHERE id = ? AND deleted_at IS NULL', [$id]);
     if (!$workbench) {
-        set_flash('Meja Kerja tidak ditemukan.', 'error');
+        set_flash('Stall Servis tidak ditemukan.', 'error');
         redirect('workbenches.php');
     }
 }
@@ -25,24 +25,24 @@ if (is_post()) {
     $errors = validate($data, [
         'name' => "required|max_length[100]|$uniqueRule",
     ], [
-        'name' => ['required' => 'Nama meja kerja wajib diisi.', 'is_unique' => 'Nama meja kerja sudah dipakai.'],
+        'name' => ['required' => 'Nama stall servis wajib diisi.', 'is_unique' => 'Nama stall servis sudah dipakai.'],
     ]);
 
     if (!$errors) {
         if ($id) {
             db_update('workbenches', $data + ['updated_at' => now()], $id);
             log_audit('update', 'workbenches', $id, $workbench, $data);
-            set_flash('Meja Kerja berhasil diperbarui.');
+            set_flash('Stall Servis berhasil diperbarui.');
         } else {
             $newId = db_insert('workbenches', $data + ['created_at' => now(), 'updated_at' => now()]);
             log_audit('create', 'workbenches', $newId, null, $data);
-            set_flash('Meja Kerja berhasil ditambahkan.');
+            set_flash('Stall Servis berhasil ditambahkan.');
         }
         redirect('workbenches.php');
     }
 }
 
-$title = $id ? 'Edit Meja Kerja' : 'Meja Kerja Baru';
+$title = $id ? 'Edit Stall Servis' : 'Stall Servis Baru';
 require __DIR__ . '/layout/header.php';
 ?>
 
@@ -55,8 +55,8 @@ require __DIR__ . '/layout/header.php';
     <form method="post" class="space-y-4">
         <?= csrf_field() ?>
         <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Meja Kerja <span class="text-red-500">*</span></label>
-            <input type="text" name="name" value="<?= esc($data['name']) ?>" required placeholder="Contoh: Meja 1, Meja Elektronik, Meja Cat" class="<?= $inputClass ?>">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Stall Servis <span class="text-red-500">*</span></label>
+            <input type="text" name="name" value="<?= esc($data['name']) ?>" required placeholder="Contoh: Stall 1, Stall Spooring, Ruang Cat" class="<?= $inputClass ?>">
             <?php if (isset($errors['name'])): ?><p class="text-red-500 text-xs mt-1"><?= esc($errors['name']) ?></p><?php endif; ?>
         </div>
         <div>

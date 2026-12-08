@@ -34,9 +34,9 @@ if (is_post()) {
         $update['end_time'] = date('H:i:s');
         db_update('orders', $update, $id);
         log_audit('update_work_status', 'orders', $id, $old, ['status' => 'awaiting_payment']);
-        set_flash('Pengerjaan selesai. Unit siap diambil setelah pembayaran.');
+        set_flash('Pengerjaan selesai. Kendaraan siap diambil setelah pembayaran.');
     } elseif (!$isMechanic && in_array($action, ['checkin', 'status']) && post('status') !== 'cancelled' && empty($order['mechanic_id'])) {
-        set_flash('Pilih mekanik dulu lewat tombol Edit sebelum konfirmasi atau terima unit.', 'error');
+        set_flash('Pilih mekanik dulu lewat tombol Edit sebelum konfirmasi atau terima kendaraan.', 'error');
     } elseif (!$isMechanic && $action === 'checkin' && in_array($order['status'], ['pending', 'confirmed']) && empty($order['checked_in_at'])) {
         $update['status'] = 'confirmed';
         $update['checked_in_at'] = now();
@@ -44,10 +44,10 @@ if (is_post()) {
 
         $mechanicUser = $order['mechanic_id'] ? mechanic_user($order['mechanic_id']) : null;
         if ($mechanicUser) {
-            create_notification($mechanicUser['id'], 'Unit Diterima', "Unit untuk order {$order['order_code']} sudah diterima. Silakan mulai dikerjakan.", 'order', $id);
+            create_notification($mechanicUser['id'], 'Kendaraan Diterima', "Kendaraan " . vehicle_text($order) . " untuk order {$order['order_code']} sudah masuk bengkel. Silakan mulai dikerjakan.", 'order', $id);
         }
         log_audit('check_in', 'orders', $id, $old, ['status' => 'confirmed', 'checked_in_at' => $update['checked_in_at']]);
-        set_flash('Unit diterima di bengkel.');
+        set_flash('Kendaraan diterima di bengkel.');
     } elseif (!$isMechanic && $action === 'checkout' && $order['status'] === 'in_progress') {
         $update['status'] = 'awaiting_payment';
         $update['checked_out_at'] = now();
@@ -74,9 +74,9 @@ if (is_post()) {
             $update['workbench_id'] = $workbenchId;
             db_update('orders', $update, $id);
             log_audit('update', 'orders', $id, $old, ['workbench_id' => $workbenchId]);
-            set_flash('Meja Kerja berhasil diperbarui.');
+            set_flash('Stall servis berhasil diperbarui.');
         } else {
-            set_flash('Meja Kerja tidak valid.', 'error');
+            set_flash('Stall servis tidak valid.', 'error');
         }
     } else {
         set_flash('Aksi tidak dapat dilakukan untuk status order saat ini.', 'error');
@@ -133,12 +133,12 @@ if ($order['customer_phone'] && !in_array($order['status'], ['confirmed', 'in_pr
     }
 
     $info = "Nama: {$order['customer_name']}\n"
-        . "Unit: " . ($order['unit_name'] ?: '-') . "\n"
+        . "Kendaraan: " . vehicle_text($order) . "\n"
         . "Layanan: {$services}\n"
         . "Mekanik: " . ($order['mechanic_name'] ?? '-') . "\n"
         . 'Hari/Tgl: ' . hari_tanggal($order['order_date']) . "\n"
         . 'Jam: ' . jam($order['start_time']) . " WIB ({$duration} menit)\n"
-        . 'Meja: ' . ($order['workbench_name'] ?? '-') . "\n"
+        . 'Stall: ' . ($order['workbench_name'] ?? '-') . "\n"
         . 'Total: ' . rupiah($price);
 
     if ($order['status'] === 'completed') {
@@ -180,7 +180,7 @@ require __DIR__ . '/layout/header.php';
     <?php if (!$isMechanic && $order['source'] === 'online' && !$order['mechanic_id'] && $order['status'] === 'pending'): ?>
         <div class="px-4 py-3 rounded-xl text-sm bg-amber-50 text-amber-800 border border-amber-200">
             Order ini masuk dari website dan belum ada mekaniknya.
-            <a href="order_form.php?id=<?= $id ?>" class="font-semibold underline">Pilih mekanik &amp; meja kerja</a>, lalu konfirmasi ke customer lewat WhatsApp.
+            <a href="order_form.php?id=<?= $id ?>" class="font-semibold underline">Pilih mekanik &amp; stall</a>, lalu konfirmasi ke customer lewat WhatsApp.
         </div>
     <?php endif; ?>
 
@@ -193,8 +193,9 @@ require __DIR__ . '/layout/header.php';
                 <p class="text-gray-500"><?= esc($order['customer_phone'] ?: '-') ?></p>
             </div>
             <div>
-                <p class="text-xs font-medium text-gray-400 uppercase mb-1">Unit Mobil-Mobilan</p>
+                <p class="text-xs font-medium text-gray-400 uppercase mb-1">Kendaraan</p>
                 <p class="font-semibold text-gray-800"><?= esc($order['unit_name'] ?: '-') ?></p>
+                <p class="text-gray-500 font-mono"><?= esc($order['plate_number'] ?: '-') ?></p>
             </div>
             <div>
                 <p class="text-xs font-medium text-gray-400 uppercase mb-1">Layanan</p>
@@ -206,7 +207,7 @@ require __DIR__ . '/layout/header.php';
                 <p class="font-semibold text-gray-800"><?= esc($order['mechanic_name'] ?? '-') ?></p>
             </div>
             <div>
-                <p class="text-xs font-medium text-gray-400 uppercase mb-1">Meja Kerja</p>
+                <p class="text-xs font-medium text-gray-400 uppercase mb-1">Stall Servis</p>
                 <?php if ($order['workbench_id'] || $isMechanic || !in_array($order['status'], ['pending', 'confirmed', 'in_progress'])): ?>
                     <p class="font-semibold text-gray-800"><?= esc($order['workbench_name'] ?? '-') ?></p>
                 <?php else: ?>
@@ -214,7 +215,7 @@ require __DIR__ . '/layout/header.php';
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="workbench">
                         <select name="workbench_id" required class="<?= $inputClass ?>">
-                            <option value="">-- Pilih Meja Kerja --</option>
+                            <option value="">-- Pilih Stall --</option>
                             <?php foreach ($workbenches as $workbench): ?>
                                 <option value="<?= $workbench['id'] ?>"><?= esc($workbench['name']) ?></option>
                             <?php endforeach; ?>
@@ -275,7 +276,7 @@ require __DIR__ . '/layout/header.php';
         <div class="flex flex-wrap items-center gap-3">
             <?php if ($isMechanic): ?>
                 <?php if ($order['status'] === 'confirmed'): ?>
-                    <form method="post" onsubmit="return confirm('Mulai kerjakan unit ini?')">
+                    <form method="post" onsubmit="return confirm('Mulai kerjakan kendaraan ini?')">
                         <?= csrf_field() ?><input type="hidden" name="action" value="start">
                         <button type="submit" class="<?= $buttonClass ?> bg-blue-600 hover:bg-blue-700">Mulai Kerjakan</button>
                     </form>
@@ -289,14 +290,14 @@ require __DIR__ . '/layout/header.php';
                 <?php endif; ?>
             <?php else: ?>
                 <?php if (in_array($order['status'], ['pending', 'confirmed']) && !$order['checked_in_at']): ?>
-                    <form method="post" onsubmit="return confirm('Unit mobil-mobilan sudah diterima di bengkel?')">
+                    <form method="post" onsubmit="return confirm('Kendaraan sudah masuk bengkel?')">
                         <?= csrf_field() ?><input type="hidden" name="action" value="checkin">
-                        <button type="submit" class="<?= $buttonClass ?> bg-primary-500 hover:bg-primary-600">Terima Unit</button>
+                        <button type="submit" class="<?= $buttonClass ?> bg-primary-500 hover:bg-primary-600">Terima Kendaraan</button>
                     </form>
                 <?php endif; ?>
 
                 <?php if ($order['status'] === 'in_progress'): ?>
-                    <form method="post" onsubmit="return confirm('Servis unit ini sudah selesai?')">
+                    <form method="post" onsubmit="return confirm('Servis kendaraan ini sudah selesai?')">
                         <?= csrf_field() ?><input type="hidden" name="action" value="checkout">
                         <button type="submit" class="<?= $buttonClass ?> bg-blue-600 hover:bg-blue-700">Selesai Servis</button>
                     </form>

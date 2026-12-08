@@ -1,17 +1,18 @@
-# Garasi Mini RC · Bengkel Mobil-Mobilan (Website + Sistem Bengkel)
+# Prima Motor · Bengkel Mobil (Website + Sistem Bengkel)
 
-Satu project PHP native (PHP 8.2+, PDO MySQL/MariaDB, Tailwind CSS) untuk bengkel servis mobil-mobilan (RC, Tamiya/Mini 4WD, diecast), berisi dua bagian:
+Satu project PHP native (PHP 8.2+, PDO MySQL/MariaDB, Tailwind CSS) untuk bengkel servis mobil, berisi dua bagian:
 
-- **Website / company profile** (`index.php`) untuk pelanggan. Form order servis di website langsung masuk ke database sistem bengkel.
-- **Panel admin** (`admin/`) untuk Owner, Staff, dan Mekanik: order servis, customer, layanan, mekanik, meja kerja, transaksi, laporan.
+- **Website / company profile** (`index.php`) untuk pelanggan. Form booking servis di website langsung masuk ke database sistem bengkel sebagai order.
+- **Panel admin** (`admin/`) untuk Owner, Staff, dan Mekanik: order servis, customer, layanan, mekanik, stall servis, transaksi, laporan.
 
 ## Instalasi di XAMPP
 
-1. Ekstrak folder project ke `C:\xampp\htdocs\`, misalnya `C:\xampp\htdocs\bengkel-rc`.
+1. Ekstrak folder project ke `C:\xampp\htdocs\`, misalnya `C:\xampp\htdocs\bengkel`.
 2. Dari XAMPP Control Panel, jalankan **Apache** dan **MySQL**.
-3. Buka [phpMyAdmin](http://localhost/phpmyadmin/), buat database kosong bernama `bengkel_rc`, lalu impor `database/bengkel_rc.sql`.
+3. Buka [phpMyAdmin](http://localhost/phpmyadmin/), buat database kosong bernama `bengkel_mobil`, lalu impor `database/bengkel_mobil.sql`.
+   Sudah punya database `bengkel_rc` dari versi mobil-mobilan? Jalankan `database/update_bengkel_mobil.sql` dan ubah nama database di `config/database.php` menjadi `bengkel_rc`.
 4. Sesuaikan `config/database.php` jika pengaturan MySQL berbeda (host, port, nama database, user, password). Default XAMPP: port `3306`, user `root`, password kosong.
-5. Buka website di `http://localhost/bengkel-rc/` dan panel admin di `http://localhost/bengkel-rc/admin/` (atau klik ikon orang di navbar website).
+5. Buka website di `http://localhost/bengkel/` dan panel admin di `http://localhost/bengkel/admin/` (atau klik ikon orang di navbar website).
 
 | Peran | Username demo | Password demo |
 | --- | --- | --- |
@@ -25,24 +26,24 @@ Nama bengkel diatur di `includes/init.php` (`APP_NAME`) dan `config/website.php`
 
 | Di aplikasi | Tabel database | Keterangan |
 | --- | --- | --- |
-| Order servis | `orders`, `order_services` | Satu order = satu unit mobil-mobilan yang diservis (kolom `unit_name`) |
+| Order servis | `orders`, `order_services` | Satu order = satu mobil yang diservis (kolom `unit_name` untuk merk/tipe dan `plate_number` untuk plat nomor) |
 | Mekanik | `mechanics`, `mechanic_schedules` | Orang yang mengerjakan servis, punya akun login peran `mechanic` |
-| Meja kerja | `workbenches` | Tempat unit dikerjakan (meja elektronik, meja cat, dll.) |
+| Stall servis | `workbenches` | Tempat mobil dikerjakan (stall servis cepat, lift, spooring, ruang cat) |
 | Layanan | `services`, `categories` | Jenis servis beserta durasi dan harga |
 
-Alur status order: **Menunggu** → **Dikonfirmasi** (unit diterima di bengkel) → **Dikerjakan** (mekanik mulai) → **Menunggu Bayar** (selesai dikerjakan) → **Selesai** (sudah dibayar dan diambil).
+Alur status order: **Menunggu** → **Dikonfirmasi** (kendaraan diterima di bengkel) → **Dikerjakan** (mekanik mulai) → **Menunggu Bayar** (selesai dikerjakan) → **Selesai** (sudah dibayar dan diambil).
 
-## Alur order dari website
+## Alur booking dari website
 
-1. Pelanggan mengisi form di section **Order** (nama, nomor WhatsApp, unit mobil-mobilan, layanan, tanggal, jam, keluhan).
+1. Pelanggan mengisi form di section **Booking** (nama, mobil, plat nomor, nomor WhatsApp, layanan, tanggal, jam datang 08.00–16.00, keluhan).
 2. `order.php` memeriksa isian, lalu menyimpan ke database:
    - customer dicari berdasarkan nomor WhatsApp (`0812...`, `62812...`, dan `+62812...` dianggap sama); kalau belum ada, customer baru dibuat;
    - order baru dibuat dengan status **Menunggu**, sumber **Website**, dan jam selesai dihitung dari durasi layanan;
    - semua Owner dan Staff mendapat notifikasi **Order Online Baru**.
 3. Pelanggan diarahkan ke WhatsApp bengkel dengan pesan berisi kode order.
-4. Di panel admin, staff membuka order tersebut, memilih mekanik dan meja kerja lewat **Edit**, lalu menekan **Konfirmasi**. Order tidak bisa dikonfirmasi atau diterima unitnya sebelum mekanik dipilih.
+4. Di panel admin, staff membuka order tersebut, memilih mekanik dan stall lewat **Edit**, lalu menekan **Konfirmasi**. Order tidak bisa dikonfirmasi atau diterima kendaraannya sebelum mekanik dipilih.
 
-Pilihan layanan di form website diambil dari tabel `services` (menu **Layanan** di admin). Kartu di website yang namanya sama dengan layanan (misalnya `Ganti Dinamo`, `Cek & Diagnosa`) otomatis memilih layanan itu saat tombol order di kartu ditekan. Isi lain di website (teks, harga di kartu, nomor WhatsApp) diubah di `config/website.php`. Foto ditaruh di `assets/img/` dengan nama file yang tertulis di `config/website.php`; selama foto belum ada, website menampilkan kotak placeholder berisi keterangan foto yang dibutuhkan. Testimoni diambil dari rating bintang 4-5 yang ada komentarnya.
+Pilihan layanan di form website diambil dari tabel `services` (menu **Layanan** di admin). Kartu di website yang namanya sama dengan layanan (misalnya `Ganti Oli Mesin`, `Tune Up Mesin`) otomatis memilih layanan itu saat tombol panah di kartu ditekan. Kartu **Layanan Kami** dan **Servis Terpopuler** (nama, harga, foto) diisi langsung di `index.php` di atas `foreach`-nya. Isi lain di website (teks, paket, nomor WhatsApp) diubah di `config/website.php`. Foto ditaruh di `assets/img/` dengan nama file yang tertulis di `config/website.php`; selama foto belum ada, website menampilkan kotak placeholder berisi keterangan foto yang dibutuhkan. Testimoni diambil dari rating bintang 4-5 yang ada komentarnya.
 
 ## Struktur project
 
@@ -69,7 +70,7 @@ admin/                    Panel admin sistem bengkel
 
 config/
   database.php            Koneksi MySQL
-  website.php             Konten website (nama, WA, harga di kartu, paket, artikel)
+  website.php             Konten website (nama, WA, slider, paket, artikel)
 includes/
   init.php                Di-include di baris pertama setiap halaman (nama bengkel: APP_NAME)
   koneksi.php             Koneksi PDO
@@ -84,7 +85,8 @@ assets/
   js/main.js              Animasi, slider, menu mobile, dan kirim form order website
   img/                    Foto website
 database/
-  bengkel_rc.sql          Skema dan data contoh
+  bengkel_mobil.sql       Skema dan data contoh
+  update_bengkel_mobil.sql  Update untuk database bengkel_rc lama (tambah kolom plat nomor)
 vendor/                   Dompdf dan PhpSpreadsheet untuk export
 ```
 

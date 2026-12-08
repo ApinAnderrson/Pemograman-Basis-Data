@@ -102,14 +102,14 @@ require __DIR__ . '/layout/header.php';
         <?php elseif ($tab === 'orders'): ?>
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase">
-                    <tr><th class="px-4 py-3">Kode</th><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Unit</th><th class="px-4 py-3">Layanan</th><th class="px-4 py-3">Mekanik</th><th class="px-4 py-3">Status</th></tr>
+                    <tr><th class="px-4 py-3">Kode</th><th class="px-4 py-3">Tanggal</th><th class="px-4 py-3">Kendaraan</th><th class="px-4 py-3">Layanan</th><th class="px-4 py-3">Mekanik</th><th class="px-4 py-3">Status</th></tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 text-gray-700">
                     <?php foreach ($rows as $row): ?>
                         <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3"><a href="order_detail.php?id=<?= $row['id'] ?>" class="font-mono text-xs font-semibold text-primary-600"><?= esc($row['order_code']) ?></a></td>
                             <td class="px-4 py-3"><?= tanggal($row['order_date']) ?> <?= jam($row['start_time']) ?></td>
-                            <td class="px-4 py-3"><?= esc($row['unit_name'] ?: '-') ?></td>
+                            <td class="px-4 py-3"><?= esc(vehicle_text($row)) ?></td>
                             <td class="px-4 py-3"><?= esc($row['service_names'] ?: $row['service_name']) ?></td>
                             <td class="px-4 py-3"><?= esc($row['mechanic_name'] ?? '-') ?></td>
                             <td class="px-4 py-3"><?= badge($row['status']) ?></td>

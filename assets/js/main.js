@@ -1,5 +1,5 @@
 /* =========================================================
-   GARASI MINI RC — main.js
+   PRIMA MOTOR — main.js
    1. Animasi entrance hero (saat halaman dibuka)
    2. Animasi entrance saat scroll (IntersectionObserver)
    3. Counter angka statistik

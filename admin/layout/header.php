@@ -31,7 +31,7 @@ $menus = [
             ['label' => 'Kategori', 'url' => 'categories.php', 'pages' => ['category_form.php']],
         ]],
         ['label' => 'Mekanik', 'icon' => 'user-check', 'url' => 'mechanics.php', 'pages' => ['mechanic_form.php', 'mechanic_detail.php', 'mechanic_schedule.php']],
-        ['label' => 'Meja Kerja', 'icon' => 'door', 'url' => 'workbenches.php', 'pages' => ['workbench_form.php']],
+        ['label' => 'Stall Servis', 'icon' => 'door', 'url' => 'workbenches.php', 'pages' => ['workbench_form.php']],
         ['label' => 'Transaksi', 'icon' => 'credit-card', 'url' => 'transactions.php', 'pages' => ['transaction_detail.php', 'transaction_manual.php']],
     ],
     'staff' => [

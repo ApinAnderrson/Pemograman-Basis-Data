@@ -27,6 +27,7 @@ if ($order) {
     $data = [
         'customer_id' => $order['customer_id'],
         'unit_name' => $order['unit_name'],
+        'plate_number' => $order['plate_number'],
         'service_ids' => $order['service_ids'] ? explode(',', $order['service_ids']) : [$order['service_id']],
         'mechanic_id' => $order['mechanic_id'],
         'workbench_id' => $order['workbench_id'],
@@ -39,6 +40,7 @@ if ($order) {
     $data = [
         'customer_id' => get_param('customer_id') ?? '',
         'unit_name' => '',
+        'plate_number' => '',
         'service_ids' => [],
         'mechanic_id' => '',
         'workbench_id' => '',
@@ -53,6 +55,7 @@ if (is_post()) {
     $data = [
         'customer_id' => post('customer_id'),
         'unit_name' => post('unit_name'),
+        'plate_number' => format_plate(post('plate_number')),
         'service_ids' => array_values(array_filter((array) ($_POST['service_ids'] ?? []), 'is_numeric')),
         'mechanic_id' => post('mechanic_id'),
         'workbench_id' => post('workbench_id'),
@@ -67,12 +70,14 @@ if (is_post()) {
         'order_date' => 'required|valid_date',
         'start_time' => 'required|valid_time',
         'unit_name' => 'required|max_length[150]',
+        'plate_number' => 'required|max_length[15]|regex_match[/^[A-Z0-9 ]+$/]',
         'source' => 'required|in_list[walk_in,whatsapp,phone,online]',
         'mechanic_id' => 'required|is_natural_no_zero',
         'workbench_id' => 'permit_empty|is_natural_no_zero',
     ], [
         'customer_id' => ['required' => 'Customer wajib dipilih.'],
-        'unit_name' => ['required' => 'Unit mobil-mobilan wajib diisi.', 'max_length' => 'Nama unit maksimal 150 karakter.'],
+        'unit_name' => ['required' => 'Kendaraan wajib diisi.', 'max_length' => 'Nama kendaraan maksimal 150 karakter.'],
+        'plate_number' => ['required' => 'Plat nomor wajib diisi.', 'max_length' => 'Plat nomor maksimal 15 karakter.', 'regex_match' => 'Plat nomor hanya boleh huruf, angka, dan spasi.'],
         'order_date' => ['required' => 'Tanggal wajib diisi.'],
         'start_time' => ['required' => 'Jam mulai wajib diisi.'],
         'mechanic_id' => ['required' => 'Mekanik wajib dipilih.'],
@@ -106,6 +111,7 @@ if (is_post()) {
             'workbench_id' => $data['workbench_id'] !== '' ? (int) $data['workbench_id'] : null,
             'service_id' => (int) $data['service_ids'][0],
             'unit_name' => $data['unit_name'],
+            'plate_number' => $data['plate_number'],
             'order_date' => $data['order_date'],
             'start_time' => $data['start_time'],
             'end_time' => $endTime,
@@ -177,10 +183,17 @@ require __DIR__ . '/layout/header.php';
             <?php if (isset($errors['customer_id'])): ?><p class="text-red-500 text-xs mt-1"><?= esc($errors['customer_id']) ?></p><?php endif; ?>
         </div>
 
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Unit Mobil-Mobilan <span class="text-red-500">*</span></label>
-            <input type="text" name="unit_name" value="<?= esc($data['unit_name']) ?>" required maxlength="150" placeholder="Contoh: RC Traxxas Slash 2WD, Tamiya Avante Mk.III" class="<?= $inputClass ?>">
-            <?= field_error($errors, 'unit_name') ?>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Kendaraan (merk, tipe, tahun) <span class="text-red-500">*</span></label>
+                <input type="text" name="unit_name" value="<?= esc($data['unit_name']) ?>" required maxlength="150" placeholder="Contoh: Toyota Avanza 1.3 G 2019" class="<?= $inputClass ?>">
+                <?= field_error($errors, 'unit_name') ?>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Plat Nomor <span class="text-red-500">*</span></label>
+                <input type="text" name="plate_number" value="<?= esc($data['plate_number']) ?>" required maxlength="15" placeholder="B 1234 ABC" class="<?= $inputClass ?> uppercase">
+                <?= field_error($errors, 'plate_number') ?>
+            </div>
         </div>
 
         <div>
@@ -208,7 +221,7 @@ require __DIR__ . '/layout/header.php';
                 <?php if (isset($errors['mechanic_id'])): ?><p class="text-red-500 text-xs mt-1"><?= esc($errors['mechanic_id']) ?></p><?php endif; ?>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Meja Kerja</label>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Stall Servis</label>
                 <select name="workbench_id" class="<?= $inputClass ?>">
                     <option value="">-- Pilih --</option>
                     <?php foreach ($workbenches as $r): ?>

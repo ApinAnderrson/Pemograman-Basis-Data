@@ -121,7 +121,7 @@ require __DIR__ . '/layout/header.php';
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Spesialisasi</label>
-                <input type="text" name="specialty" value="<?= esc($data['specialty']) ?>" placeholder="Contoh: RC elektronik, Tamiya, Cat & body" class="<?= $inputClass ?>">
+                <input type="text" name="specialty" value="<?= esc($data['specialty']) ?>" placeholder="Contoh: Mesin, kelistrikan, AC, kaki-kaki" class="<?= $inputClass ?>">
                 <?= field_error($errors, 'specialty') ?>
             </div>
             <div>

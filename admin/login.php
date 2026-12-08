@@ -72,7 +72,7 @@ if (is_post()) {
     <div class="w-full max-w-md">
         <div class="text-center mb-8">
             <h1 class="text-3xl font-bold text-white"><?= esc(APP_NAME) ?></h1>
-            <p class="text-white/70 mt-2">Sistem Bengkel Mobil-Mobilan</p>
+            <p class="text-white/70 mt-2">Sistem Manajemen Bengkel Mobil</p>
         </div>
 
         <div class="bg-white rounded-2xl shadow-2xl p-8">

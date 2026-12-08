@@ -1,7 +1,7 @@
 <?php
 // Query SELECT yang dipakai di beberapa file api/.
 
-// Order beserta nama customer, layanan, mechanic, dan meja kerja.
+// Order beserta nama customer, layanan, mekanik, dan stall servis.
 // Tambahkan kondisi sendiri setelah "WHERE orders.deleted_at IS NULL".
 function order_query()
 {

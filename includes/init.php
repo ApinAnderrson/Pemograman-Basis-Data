@@ -6,7 +6,7 @@ ini_set('log_errors', '1');
 date_default_timezone_set('Asia/Jakarta');
 
 // Nama bengkel. Tampil di panel admin, struk, pesan WhatsApp, dan website.
-define('APP_NAME', 'Garasi Mini RC');
+define('APP_NAME', 'Prima Motor');
 
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/validation.php';
@@ -31,11 +31,11 @@ set_exception_handler(function ($e) {
         if ($code == 2002) {
             $message = 'Tidak bisa terhubung ke MySQL. Pastikan MySQL sudah di-Start di XAMPP dan port di config/database.php sama dengan port MySQL (biasanya 3306).';
         } elseif ($code == 1049 || $code == 1044) {
-            $message = 'Database belum ada (atau user MySQL tidak punya akses). Buat database "bengkel_rc" di phpMyAdmin lalu impor database/bengkel_rc.sql.';
+            $message = 'Database belum ada (atau user MySQL tidak punya akses). Buat database "bengkel_mobil" di phpMyAdmin lalu impor database/bengkel_mobil.sql.';
         } elseif ($code == 1045) {
             $message = 'Username atau password MySQL salah. Periksa config/database.php.';
         } elseif ($code == 1146 || $code == 1054) {
-            $message = 'Tabel database belum ada atau masih versi lama. Buat database baru lalu impor database/bengkel_rc.sql.';
+            $message = 'Tabel database belum ada atau masih versi lama. Buat database baru lalu impor database/bengkel_mobil.sql (atau jalankan database/update_bengkel_mobil.sql untuk database bengkel_rc).';
         } else {
             $message = 'Database gagal diakses. Periksa config/database.php dan pastikan MySQL berjalan.';
         }

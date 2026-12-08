@@ -3,89 +3,75 @@
  * ============================================================
  *  DATA KONTEN WEBSITE (company profile di index.php)
  *  Ganti isi file ini sesuai data bengkel.
- *  Pilihan layanan di form order diambil dari tabel services
+ *  Pilihan layanan di form booking diambil dari tabel services
  *  di database (dikelola lewat admin > Layanan), bukan dari file ini.
  *  Semua yang di dalam [KURUNG SIKU] wajib diisi.
  *  Foto ditaruh di assets/img/ dengan nama file sesuai di bawah.
  *  Selama foto belum ada, website menampilkan kotak placeholder.
+ *
+ *  Kartu "Layanan Kami" dan "Servis Terpopuler" ada langsung di index.php.
  * ============================================================
  */
 
 $site = [
-    'name'      => 'GARASI MINI RC',              // nama bengkel (sama dengan APP_NAME di includes/init.php)
-    'tagline'   => 'BENGKEL MOBIL-MOBILAN',
-    'title'     => 'Garasi Mini RC — Bengkel Servis Mobil-Mobilan RC, Tamiya & Diecast',
-    'desc'      => 'Mobil RC mati, dinamo lemah, gear aus, atau body baret? Mekanik kami perbaiki sampai ngebut lagi. Servis RC, Tamiya, sampai restorasi diecast.',
-    'whatsapp'  => '6281234567890',              // [NOMOR WA] format 62xxxx tanpa + dan spasi
-    'email'     => 'halo@garasiminirc.com',      // [EMAIL] tujuan notifikasi order
+    'name'      => 'PRIMA MOTOR',               // nama bengkel (samakan dengan APP_NAME di includes/init.php)
+    'tagline'   => 'BENGKEL & SERVIS MOBIL',
+    'title'     => 'Prima Motor — Bengkel Servis Mobil Terpercaya',
+    'desc'      => 'Servis berkala, tune up, rem, kaki-kaki, AC, kelistrikan, sampai ketok magic dan cat. Dikerjakan mekanik berpengalaman dengan harga jujur.',
+    'whatsapp'  => '6281234567890',             // [NOMOR WA] format 62xxxx tanpa + dan spasi
+    'email'     => 'halo@primamotor.com',       // [EMAIL] tujuan notifikasi booking
     'address'   => '[Alamat lengkap bengkel]',
-    'hours'     => 'Senin – Sabtu 10.00 – 20.00', // [JAM BUKA]
+    'hours'     => 'Senin – Sabtu 08.00 – 17.00', // [JAM BUKA]
     'instagram' => 'https://instagram.com/[USERNAME]',
     'tiktok'    => 'https://tiktok.com/@[USERNAME]',
-    'promo'     => '[00]%',                       // diskon servis pertama
+    'promo'     => '[00]%',                      // diskon servis pertama
 ];
 
 $heroSlides = [
-    ['img' => 'hero-1.jpg', 'label' => 'Foto hero: mobil RC di meja servis'],
-    ['img' => 'hero-2.jpg', 'label' => 'Foto hero: mekanik memperbaiki dinamo'],
-    ['img' => 'hero-3.jpg', 'label' => 'Foto hero: deretan Tamiya siap balap'],
+    ['img' => 'hero-1.jpg', 'label' => 'Foto hero: mobil di atas lift bengkel'],
+    ['img' => 'hero-2.jpg', 'label' => 'Foto hero: mekanik memeriksa mesin'],
+    ['img' => 'hero-3.jpg', 'label' => 'Foto hero: area servis bengkel'],
 ];
 
 $features = [
-    ['icon' => 'wrench',   'title' => 'Mekanik Berpengalaman', 'desc' => 'Paham RC, Tamiya & diecast'],
-    ['icon' => 'gear',     'title' => 'Sparepart Lengkap',     'desc' => 'Dinamo, gear, bearing, baterai'],
-    ['icon' => 'calendar', 'title' => 'Order Mudah',           'desc' => 'Online lewat website & WhatsApp'],
-    ['icon' => 'shield',   'title' => 'Garansi Servis',        'desc' => 'Garansi 7 hari untuk pengerjaan'],
+    ['icon' => 'wrench',   'title' => 'Mekanik Berpengalaman', 'desc' => 'Semua merk mobil'],
+    ['icon' => 'gear',     'title' => 'Sparepart Original',    'desc' => 'Atau kualitas setara, ada garansi'],
+    ['icon' => 'calendar', 'title' => 'Booking Online',        'desc' => 'Datang sesuai jadwal, tanpa antre'],
+    ['icon' => 'shield',   'title' => 'Garansi Servis',        'desc' => 'Garansi 30 hari / 1.000 km'],
 ];
 
 // value = angka akhir counter, suffix = tambahan di belakang angka
 $stats = [
-    ['value' => 2,   'suffix' => 'K+', 'label' => 'Unit Diperbaiki'], // [GANTI]
-    ['value' => 5,   'suffix' => '+',  'label' => 'Mekanik'],         // [GANTI]
-    ['value' => 12,  'suffix' => '+',  'label' => 'Jenis Servis'],    // [GANTI]
+    ['value' => 5,   'suffix' => 'K+', 'label' => 'Mobil Diservis'],  // [GANTI]
+    ['value' => 8,   'suffix' => '+',  'label' => 'Mekanik'],         // [GANTI]
+    ['value' => 10,  'suffix' => '+',  'label' => 'Tahun Pengalaman'], // [GANTI]
     ['value' => 98,  'suffix' => '%',  'label' => 'Pelanggan Puas'],  // [GANTI]
 ];
 
-// Kartu kategori servis (tombol order memilih layanan dengan nama yang sama di form)
-$services = [
-    ['name' => 'Servis Elektronik RC',     'desc' => 'ESC, receiver, servo, kabel',  'img' => 'kategori-rc.jpg',      'label' => 'Foto RC dibongkar'],
-    ['name' => 'Ganti Dinamo',             'desc' => 'Dinamo lemah atau mati',       'img' => 'kategori-dinamo.jpg',  'label' => 'Foto dinamo'],
-    ['name' => 'Setting Tamiya Speed',     'desc' => 'Tamiya & Mini 4WD siap balap', 'img' => 'kategori-tamiya.jpg',  'label' => 'Foto Tamiya'],
-    ['name' => 'Cat Ulang Body',           'desc' => 'Body baret jadi kinclong',     'img' => 'kategori-body.jpg',    'label' => 'Foto body dicat'],
-];
-
-// price dalam rupiah (angka saja), 0 = tampil "Rp [HARGA]"
-$popularServices = [
-    ['name' => 'Cek & Diagnosa',          'price' => 25000,  'desc' => 'Cari tahu kerusakan sebelum diperbaiki', 'img' => 'servis-diagnosa.jpg'],
-    ['name' => 'Ganti Gear & Bearing',    'price' => 60000,  'desc' => 'Mobil kembali jalan halus',              'img' => 'servis-gear.jpg'],
-    ['name' => 'Perbaikan Chassis Tamiya', 'price' => 55000, 'desc' => 'Chassis retak atau patah',               'img' => 'servis-chassis.jpg'],
-    ['name' => 'Restorasi Diecast',       'price' => 200000, 'desc' => 'Diecast lama tampil seperti baru',       'img' => 'servis-diecast.jpg'],
-];
-
 $whyUs = [
-    ['icon' => 'wrench', 'title' => 'Diagnosa Jujur',     'desc' => 'Kami jelaskan kerusakan dan biaya sebelum dikerjakan'],
-    ['icon' => 'gear',   'title' => 'Part Original',      'desc' => 'Sparepart asli atau kualitas setara'],
-    ['icon' => 'bolt',   'title' => 'Cepat Selesai',      'desc' => 'Servis ringan bisa ditunggu hari itu juga'],
-    ['icon' => 'shield', 'title' => 'Bergaransi',         'desc' => 'Ada masalah lagi? Kami cek ulang gratis'],
+    ['icon' => 'wrench', 'title' => 'Diagnosa Jujur',   'desc' => 'Kerusakan dan biaya dijelaskan dulu sebelum dikerjakan'],
+    ['icon' => 'gear',   'title' => 'Part Bergaransi',  'desc' => 'Sparepart original atau OEM, ada garansinya'],
+    ['icon' => 'bolt',   'title' => 'Cepat & Tepat',    'desc' => 'Servis ringan bisa ditunggu, ada ruang tunggu nyaman'],
+    ['icon' => 'shield', 'title' => 'Garansi Servis',   'desc' => 'Ada keluhan setelah servis? Kami cek ulang gratis'],
 ];
 
 $packages = [
-    ['name' => 'Balap Tamiya',      'price' => 90000,  'badge' => '',           'img' => 'paket-tamiya.jpg',   'items' => ['Setting speed & gear ratio', 'Tuning dinamo', 'Cek chassis & roller']],
-    ['name' => 'Servis Lengkap RC', 'price' => 175000, 'badge' => 'Populer',    'img' => 'paket-rc.jpg',       'items' => ['Diagnosa menyeluruh', 'Servis elektronik', 'Ganti bearing', 'Bersih total']],
-    ['name' => 'Restorasi Total',   'price' => 350000, 'badge' => 'Best Value', 'img' => 'paket-restorasi.jpg', 'items' => ['Perbaikan mesin & gear', 'Servis elektronik', 'Cat ulang body', 'Garansi 14 hari']],
+    ['name' => 'Mudik Aman',     'price' => 450000, 'badge' => '',           'img' => 'paket-mudik.jpg',   'items' => ['Ganti oli & filter oli', 'Cek rem, aki, dan ban', 'Cek AC & lampu', 'Scan OBD']],
+    ['name' => 'Servis Lengkap', 'price' => 750000, 'badge' => 'Populer',    'img' => 'paket-lengkap.jpg', 'items' => ['Servis berkala', 'Tune up mesin', 'Cek kaki-kaki', 'Scan OBD']],
+    ['name' => 'AC Dingin',      'price' => 450000, 'badge' => 'Best Value', 'img' => 'paket-ac.jpg',      'items' => ['Cuci evaporator', 'Cek kebocoran & isi freon', 'Ganti filter kabin', 'Garansi 30 hari']],
 ];
 
 // Artikel di section "Tips Perawatan"
 $posts = [
-    ['title' => '5 Tanda Dinamo Mobil RC Harus Diganti',          'date' => '[Tanggal]', 'img' => 'blog-1.jpg', 'url' => '#'],
-    ['title' => 'Cara Merawat Baterai Li-Po Supaya Awet',         'date' => '[Tanggal]', 'img' => 'blog-2.jpg', 'url' => '#'],
-    ['title' => 'Setting Tamiya untuk Lintasan Banyak Tikungan',  'date' => '[Tanggal]', 'img' => 'blog-3.jpg', 'url' => '#'],
+    ['title' => 'Kapan Oli Mesin Mobil Harus Diganti?',        'date' => '[Tanggal]', 'img' => 'blog-1.jpg', 'url' => '#'],
+    ['title' => '5 Tanda Kampas Rem Mobil Sudah Tipis',        'date' => '[Tanggal]', 'img' => 'blog-2.jpg', 'url' => '#'],
+    ['title' => 'AC Mobil Tidak Dingin? Ini Penyebabnya',      'date' => '[Tanggal]', 'img' => 'blog-3.jpg', 'url' => '#'],
 ];
 
 // Testimoni cadangan. Jika di database sudah ada rating bintang 4-5 dengan komentar,
 // testimoni diambil dari database (rating customer lewat QR di struk).
 $defaultTestimonials = [
-    ['name' => '[Nama Pelanggan]', 'rating' => 5, 'text' => 'RC anak saya mati total, ternyata cuma ESC-nya. Dijelaskan dulu biayanya, dua jam sudah jalan lagi.'],
-    ['name' => '[Nama Pelanggan]', 'rating' => 5, 'text' => 'Setting Tamiya di sini mantap, langsung naik podium di lomba minggu ini.'],
-    ['name' => '[Nama Pelanggan]', 'rating' => 5, 'text' => 'Diecast peninggalan ayah direstorasi rapi banget. Order lewat website juga gampang.'],
+    ['name' => '[Nama Pelanggan]', 'rating' => 5, 'text' => 'Mobil sempat brebet, ternyata busi dan koil. Dijelaskan dulu biayanya, sore sudah bisa dibawa pulang.'],
+    ['name' => '[Nama Pelanggan]', 'rating' => 5, 'text' => 'Booking online dulu, datang langsung dikerjakan tanpa antre. AC mobil sekarang dingin lagi.'],
+    ['name' => '[Nama Pelanggan]', 'rating' => 5, 'text' => 'Spooring dan ganti kampas rem, setir jadi lurus dan rem pakem. Harga masuk akal.'],
 ];

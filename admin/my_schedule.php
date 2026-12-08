@@ -64,7 +64,7 @@ require __DIR__ . '/layout/header.php';
                                     <?= badge($b['status']) ?>
                                 </div>
                                 <p class="text-sm text-gray-700"><?= esc($b['customer_name']) ?></p>
-                                <p class="text-xs text-gray-700"><?= esc($b['unit_name'] ?: '-') ?></p>
+                                <p class="text-xs text-gray-700"><?= esc(vehicle_text($b)) ?></p>
                                 <p class="text-xs text-gray-500"><?= esc($b['service_names'] ?: $b['service_name']) ?></p>
                             </a>
                         <?php endforeach; ?>

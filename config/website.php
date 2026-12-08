@@ -24,13 +24,13 @@ $site = [
     'hours'     => 'Senin – Sabtu 08.00 – 17.00', // [JAM BUKA]
     'instagram' => 'https://instagram.com/[USERNAME]',
     'tiktok'    => 'https://tiktok.com/@[USERNAME]',
-    'promo'     => '[00]%',                      // diskon servis pertama
+    'promo'     => '20%',                      // diskon servis pertama
 ];
 
 $heroSlides = [
-    ['img' => 'hero-1.jpg', 'label' => 'Foto hero: mobil di atas lift bengkel'],
-    ['img' => 'hero-2.jpg', 'label' => 'Foto hero: mekanik memeriksa mesin'],
-    ['img' => 'hero-3.jpg', 'label' => 'Foto hero: area servis bengkel'],
+    ['img' => 'img-1.jpg', 'label' => 'Foto hero: mobil di atas lift bengkel'],
+    ['img' => 'img-2.jpg', 'label' => 'Foto hero: mekanik memeriksa mesin'],
+    ['img' => 'img-3.jpg', 'label' => 'Foto hero: area servis bengkel'],
 ];
 
 $features = [

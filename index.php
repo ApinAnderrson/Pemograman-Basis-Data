@@ -209,7 +209,7 @@ $orderStatus = get_param('order');
 <!-- ================= ABOUT ================= -->
 <section id="tentang" class="py-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8 grid md:grid-cols-2 lg:grid-cols-3 gap-12 items-center">
-    <div class="h-[400px] rounded-2xl overflow-hidden" data-animate="fade-left"><?= img('bengkel.jpg', 'Foto suasana bengkel', '', '#C9D1DD') ?></div>
+    <div class="h-[400px] rounded-2xl overflow-hidden" data-animate="fade-left"><?= img('about-1.jpg', 'Foto suasana bengkel', '', '#C9D1DD') ?></div>
     <div data-animate="fade-up" data-delay="120">
       <p class="text-xs tracking-[.18em] uppercase text-clay">Tentang Kami</p>
       <h2 class="font-serif text-4xl leading-tight mt-3.5">Bengkel Mobil<br><em class="text-clay">yang Bisa Dipercaya</em></h2>
@@ -239,10 +239,10 @@ $orderStatus = get_param('order');
       // Kartu "Layanan Kami". img = nama file foto di assets/img/.
       // Samakan name dengan nama layanan di admin > Layanan supaya tombol panah memilih layanan itu di form booking.
       $services = [
-          ['name' => 'Servis Berkala 10.000 km', 'desc' => 'Ganti oli, filter, cek 30 titik',  'img' => 'layanan-servis.jpg', 'label' => 'Foto servis berkala'],
-          ['name' => 'Spooring & Balancing',     'desc' => 'Setir lurus, ban awet',            'img' => 'layanan-kaki.jpg',   'label' => 'Foto spooring'],
-          ['name' => 'Servis AC Mobil',          'desc' => 'AC kembali dingin',                'img' => 'layanan-ac.jpg',     'label' => 'Foto servis AC'],
-          ['name' => 'Ketok & Dempul Penyok',    'desc' => 'Body penyok jadi mulus',           'img' => 'layanan-body.jpg',   'label' => 'Foto ketok magic'],
+          ['name' => 'Servis Berkala 10.000 km', 'desc' => 'Ganti oli, filter, cek 30 titik',  'img' => 'service-1.jpg', 'label' => 'Foto servis berkala'],
+          ['name' => 'Spooring & Balancing',     'desc' => 'Setir lurus, ban awet',            'img' => 'service-2.jpg',   'label' => 'Foto spooring'],
+          ['name' => 'Servis AC Mobil',          'desc' => 'AC kembali dingin',                'img' => 'service-3.jpg',     'label' => 'Foto servis AC'],
+          ['name' => 'Ketok & Dempul Penyok',    'desc' => 'Body penyok jadi mulus',           'img' => 'service-4.jpg',   'label' => 'Foto ketok magic'],
       ];
       ?>
       <?php foreach ($services as $i => $s): ?>
@@ -277,7 +277,7 @@ $orderStatus = get_param('order');
         <div><a href="#order" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Booking Servis <?= icon('arrow', 'w-4 h-4') ?></a></div>
       </div>
       <div class="relative min-h-[300px]">
-        <?= img('banner-video.jpg', 'Foto/video proses servis', '', '#2B3445') ?>
+        <?= img('banner.jpg', 'Foto/video proses servis', '', '#2B3445') ?>
         <!-- Ganti href dengan link YouTube/Instagram video brand -->
         <a href="#" class="animate-pulse-ring absolute inset-0 m-auto w-[76px] h-[76px] rounded-full bg-white text-espresso inline-flex items-center justify-center" aria-label="Putar video"><?= icon('play', 'w-6 h-6') ?></a>
         <div class="absolute right-8 top-1/2 -translate-y-1/2 flex flex-col gap-3.5 text-xs tracking-[.3em] text-[#E9ECF1] text-right"><span>CEK</span><span>SERVIS</span><span>TEST DRIVE</span></div>
@@ -297,10 +297,10 @@ $orderStatus = get_param('order');
       <?php
       // Kartu "Servis Terpopuler". price = angka saja (rupiah), img = nama file foto di assets/img/.
       $popularServices = [
-          ['name' => 'Ganti Oli Mesin',        'price' => 50000,  'desc' => 'Jasa ganti oli & filter, 30 menit selesai', 'img' => 'servis-oli.jpg'],
-          ['name' => 'Tune Up Mesin',          'price' => 300000, 'desc' => 'Mesin halus, tarikan enteng, irit bensin',  'img' => 'servis-tuneup.jpg'],
-          ['name' => 'Ganti Kampas Rem',       'price' => 120000, 'desc' => 'Rem pakem, tidak bunyi',                   'img' => 'servis-rem.jpg'],
-          ['name' => 'Scan & Diagnosa OBD',    'price' => 100000, 'desc' => 'Lampu check engine menyala? Cek di sini',  'img' => 'servis-scan.jpg'],
+          ['name' => 'Ganti Oli Mesin',        'price' => 50000,  'desc' => 'Jasa ganti oli & filter, 30 menit selesai', 'img' => 'service-1.jpg'],
+          ['name' => 'Tune Up Mesin',          'price' => 300000, 'desc' => 'Mesin halus, tarikan enteng, irit bensin',  'img' => 'service-2.jpg'],
+          ['name' => 'Ganti Kampas Rem',       'price' => 120000, 'desc' => 'Rem pakem, tidak bunyi',                   'img' => 'service-3.jpg'],
+          ['name' => 'Scan & Diagnosa OBD',    'price' => 100000, 'desc' => 'Lampu check engine menyala? Cek di sini',  'img' => 'service-4.jpg'],
       ];
       ?>
       <?php foreach ($popularServices as $i => $t): ?>
@@ -329,7 +329,7 @@ $orderStatus = get_param('order');
 <!-- ================= NATURAL CARE ================= -->
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-5">
-    <div class="min-h-[320px] rounded-3xl overflow-hidden" data-animate="fade-left"><?= img('sparepart.jpg', 'Foto sparepart: oli, filter, kampas rem', '', '#B8C2D0') ?></div>
+    <div class="min-h-[320px] rounded-3xl overflow-hidden" data-animate="fade-left"><?= img('natural.jpg', 'Foto sparepart: oli, filter, kampas rem', '', '#B8C2D0') ?></div>
     <div class="rounded-3xl bg-[#E1E6ED] p-10 md:p-12 flex flex-col justify-center" data-animate="fade-right" data-delay="120">
       <h2 class="font-serif text-3xl md:text-4xl leading-tight tracking-wide">PART TEPAT<br>HASIL MANTAP</h2>
       <p class="text-muted leading-relaxed mt-4 mb-6 max-w-sm">Oli, filter, kampas rem, aki, sampai sparepart kaki-kaki tersedia di bengkel, jadi servis tidak perlu menunggu lama.</p>
@@ -368,7 +368,7 @@ $orderStatus = get_param('order');
         <p class="text-[#C9D1DD] leading-relaxed mt-4 mb-7 max-w-sm">Booking servis lewat website dan dapatkan potongan harga jasa untuk servis pertama.</p>
         <div><a href="#order" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Klaim Promo <?= icon('arrow', 'w-4 h-4') ?></a></div>
       </div>
-      <div class="min-h-[280px]"><?= img('promo.jpg', 'Foto pelanggan menerima mobil selesai servis', '', '#3B4558') ?></div>
+      <div class="min-h-[280px]"><?= img('discount.jpg', 'Foto pelanggan menerima mobil selesai servis', '', '#3B4558') ?></div>
     </div>
   </div>
 </section>

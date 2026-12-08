@@ -231,7 +231,7 @@ $orderStatus = get_param('order');
 <section id="layanan" class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8">
     <div class="flex flex-wrap items-end justify-between gap-4 mb-8" data-animate="fade-up">
-      <div><h2 class="font-serif text-4xl">Layanan Servis Kami</h2><p class="text-muted mt-2">Perbaiki. Upgrade. Restorasi.</p></div>
+      <div><h2 class="font-serif text-4xl">Layanan Servis Kami</h2><p class="text-muted mt-2">Dari servis rutin sampai perbaikan berat.</p></div>
       <a href="#layanan" class="inline-flex items-center gap-1.5 text-sm hover:text-clay">Lihat Semua <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">

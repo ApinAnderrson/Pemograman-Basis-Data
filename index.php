@@ -33,6 +33,25 @@ if (count($testimonials) < 3) {
     $testimonials = array_merge($testimonials, array_slice($defaultTestimonials, 0, 3 - count($testimonials)));
 }
 
+$heroSlides = [
+  ['img' => 'img-1.jpg', 'label' => 'Foto hero: mobil RC di meja servis'],
+  ['img' => 'img-2.jpg', 'label' => 'Foto hero: mekanik memperbaiki dinamo'],
+  ['img' => 'img-3.jpg', 'label' => 'Foto hero: deretan Tamiya siap balap'],
+];
+
+$popularServices = [
+  ['name' => 'Cek & Diagnosa', 'price' => 25000, 'desc' => 'Cari tahu kerusakan sebelum diperbaiki', 'img' => 'service-1.jpg'],
+  ['name' => 'Ganti Gear & Bearing', 'price' => 60000, 'desc' => 'Mobil kembali jalan halus', 'img' => 'service-2.jpg'],
+  ['name' => 'Perbaikan Chassis Tamiya', 'price' => 55000, 'desc' => 'Chassis retak atau patah', 'img' => 'service-3.jpg'],
+  ['name' => 'Restorasi Diecast', 'price' => 200000, 'desc' => 'Diecast lama tampil seperti baru', 'img' => 'service-4.jpg'],
+];
+
+$services = [
+  ['name' => 'Servis Elektronik RC', 'desc' => 'ESC, receiver, servo, kabel', 'img' => 'service-1.jpg', 'label' => 'Foto RC dibongkar'],
+  ['name' => 'Ganti Dinamo', 'desc' => 'Dinamo lemah atau mati', 'img' => 'service-2.jpg', 'label' => 'Foto dinamo'],
+  ['name' => 'Setting Tamiya Speed', 'desc' => 'Tamiya & Mini 4WD siap balap', 'img' => 'service-3.jpg', 'label' => 'Foto Tamiya'],
+  ['name' => 'Cat Ulang Body', 'desc' => 'Body baret jadi kinclong', 'img' => 'service-4.jpg', 'label' => 'Foto body dicat'],
+];
 $orderStatus = get_param('order');
 ?>
 <!doctype html>
@@ -209,7 +228,7 @@ $orderStatus = get_param('order');
 <!-- ================= ABOUT ================= -->
 <section id="tentang" class="py-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8 grid md:grid-cols-2 lg:grid-cols-3 gap-12 items-center">
-    <div class="h-[400px] rounded-2xl overflow-hidden" data-animate="fade-left"><?= img('bengkel.jpg', 'Foto suasana bengkel', '', '#C9D1DD') ?></div>
+    <div class="h-[400px] rounded-2xl overflow-hidden" data-animate="fade-left"><?= img('about-1.jpg', 'Foto suasana bengkel', '', '#C9D1DD') ?></div>
     <div data-animate="fade-up" data-delay="120">
       <p class="text-xs tracking-[.18em] uppercase text-clay">Tentang Kami</p>
       <h2 class="font-serif text-4xl leading-tight mt-3.5">Bengkel Khusus<br><em class="text-clay">Mobil-Mobilan</em></h2>
@@ -258,7 +277,7 @@ $orderStatus = get_param('order');
         <div><a href="#order" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Order Servis <?= icon('arrow', 'w-4 h-4') ?></a></div>
       </div>
       <div class="relative min-h-[300px]">
-        <?= img('banner-video.jpg', 'Foto/video proses servis', '', '#2B3445') ?>
+        <?= img('banner.jpg', 'Foto/video proses servis', '', '#2B3445') ?>
         <!-- Ganti href dengan link YouTube/Instagram video brand -->
         <a href="#" class="animate-pulse-ring absolute inset-0 m-auto w-[76px] h-[76px] rounded-full bg-white text-espresso inline-flex items-center justify-center" aria-label="Putar video"><?= icon('play', 'w-6 h-6') ?></a>
         <div class="absolute right-8 top-1/2 -translate-y-1/2 flex flex-col gap-3.5 text-xs tracking-[.3em] text-[#E9ECF1] text-right"><span>CEK</span><span>PERBAIKI</span><span>TES JALAN</span></div>
@@ -275,14 +294,31 @@ $orderStatus = get_param('order');
       <a href="#layanan" class="inline-flex items-center gap-1.5 text-sm hover:text-clay">Lihat Semua <?= icon('arrow', 'w-3.5 h-3.5') ?></a>
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      <?php foreach ($popularServices as $i => $t): ?>
-        <article class="group bg-white rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:shadow-soft transition duration-300" data-animate="fade-up" data-delay="<?= $i * 120 ?>">
-          <div class="h-48 overflow-hidden"><div class="h-full group-hover:scale-105 transition duration-700"><?= img($t['img'], 'Foto ' . $t['name'], '', ['#D3DAE4', '#C5CEDA', '#B8C2D0', '#CCD4DF'][$i % 4]) ?></div></div>
+  <?php foreach ($popularServices as $i => $t): ?>
+        <article
+          class="group bg-white rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:shadow-soft transition duration-300"
+          data-animate="fade-up" data-delay="<?= $i * 120 ?>">
+    
+          <!-- Foto: diambil dari assets/img/ sesuai 'img' di atas -->
+          <div class="h-48 overflow-hidden">
+            <?php if (is_file(__DIR__ . '/assets/img/' . $t['img'])): ?>
+              <img src="assets/img/<?= e($t['img']) ?>" alt="Foto <?= e($t['name']) ?>" loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+            <?php else: ?>
+              <!-- Kalau foto belum ada, tampil kotak abu-abu -->
+              <div class="w-full h-full flex items-center justify-center bg-[#D3DAE4] text-xs text-muted">
+                Foto <?= e($t['name']) ?>
+              </div>
+            <?php endif; ?>
+          </div>
+    
           <div class="p-5">
             <h3 class="font-semibold"><?= e($t['name']) ?></h3>
             <div class="flex items-center justify-between gap-2 mt-2.5">
-              <span class="font-serif text-xl text-clay"><?= harga($t['price']) ?></span>
-              <a href="#order" data-service="<?= e($t['name']) ?>" class="w-11 h-11 rounded-full border border-line inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition" aria-label="Order <?= e($t['name']) ?>"><?= icon('arrow', 'w-4 h-4') ?></a>
+              <span class="font-serif text-xl text-clay">Rp <?= number_format($t['price'], 0, ',', '.') ?></span>
+              <a href="#order" data-service="<?= e($t['name']) ?>"
+                class="w-11 h-11 rounded-full border border-line inline-flex items-center justify-center group-hover:bg-espresso group-hover:text-cream transition"
+                aria-label="Order <?= e($t['name']) ?>"><?= icon('arrow', 'w-4 h-4') ?></a>
             </div>
             <p class="text-muted text-xs mt-1.5"><?= e($t['desc']) ?></p>
           </div>
@@ -295,7 +331,7 @@ $orderStatus = get_param('order');
 <!-- ================= NATURAL CARE ================= -->
 <section class="pb-24">
   <div class="max-w-7xl mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-5">
-    <div class="min-h-[320px] rounded-3xl overflow-hidden" data-animate="fade-left"><?= img('sparepart.jpg', 'Foto sparepart: dinamo, gear, bearing', '', '#B8C2D0') ?></div>
+    <div class="min-h-[320px] rounded-3xl overflow-hidden" data-animate="fade-left"><?= img('natural.jpg', 'Foto sparepart: dinamo, gear, bearing', '', '#B8C2D0') ?></div>
     <div class="rounded-3xl bg-[#E1E6ED] p-10 md:p-12 flex flex-col justify-center" data-animate="fade-right" data-delay="120">
       <h2 class="font-serif text-3xl md:text-4xl leading-tight tracking-wide">PART TEPAT<br>HASIL MANTAP</h2>
       <p class="text-muted leading-relaxed mt-4 mb-6 max-w-sm">Dinamo, gear, bearing, baterai, sampai cat body tersedia di bengkel, jadi servis tidak perlu menunggu lama.</p>
@@ -330,11 +366,11 @@ $orderStatus = get_param('order');
     <div class="rounded-3xl overflow-hidden bg-[#2B3445] text-cream grid md:grid-cols-2 min-h-[340px]" data-animate="zoom">
       <div class="p-10 md:p-14 flex flex-col justify-center">
         <p class="text-sm tracking-[.14em] text-[#C9D1DD]">PENAWARAN SPESIAL</p>
-        <h2 class="font-serif text-4xl md:text-5xl leading-tight mt-3">Diskon <?= e($site['promo']) ?><br>Servis Pertama</h2>
+        <h2 class="font-serif text-4xl md:text-5xl leading-tight mt-3">Diskon 20%<br>Servis Pertama</h2>
         <p class="text-[#C9D1DD] leading-relaxed mt-4 mb-7 max-w-sm">Bawa mobil-mobilan kamu dan dapatkan potongan harga untuk servis pertama.</p>
         <div><a href="#order" class="inline-flex items-center gap-2.5 bg-white text-espresso px-6 h-12 rounded-lg text-sm font-medium hover:-translate-y-0.5 transition">Klaim Promo <?= icon('arrow', 'w-4 h-4') ?></a></div>
       </div>
-      <div class="min-h-[280px]"><?= img('promo.jpg', 'Foto pelanggan menerima RC selesai servis', '', '#3B4558') ?></div>
+      <div class="min-h-[280px]"><?= img('discount.jpg', 'Foto pelanggan menerima RC selesai servis', '', '#3B4558') ?></div>
     </div>
   </div>
 </section>

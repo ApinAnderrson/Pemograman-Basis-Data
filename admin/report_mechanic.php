@@ -5,47 +5,47 @@ require_login(['owner']);
 
 $startDate = get_param('start_date') ?: date('Y-m-01');
 $endDate = get_param('end_date') ?: date('Y-m-d');
-$therapistId = get_param('therapist_id') ?? '';
+$mechanicId = get_param('mechanic_id') ?? '';
 
-$therapists = fetch_all('SELECT id, name FROM therapists WHERE deleted_at IS NULL ORDER BY name');
+$mechanics = fetch_all('SELECT id, name FROM mechanics WHERE deleted_at IS NULL ORDER BY name');
 
-$sql = 'SELECT id, name, specialty, commission_rate FROM therapists WHERE deleted_at IS NULL';
+$sql = 'SELECT id, name, specialty, commission_rate FROM mechanics WHERE deleted_at IS NULL';
 $params = [];
-if ($therapistId !== '') {
+if ($mechanicId !== '') {
     $sql .= ' AND id = ?';
-    $params[] = $therapistId;
+    $params[] = $mechanicId;
 }
 
 $rows = [];
 foreach (fetch_all($sql, $params) as $t) {
-    $bookings = fetch_one(
+    $orders = fetch_one(
         "SELECT SUM(b.status = 'completed') AS completed, SUM(b.status != 'cancelled') AS total,
                 COALESCE(SUM(CASE WHEN b.status = 'completed' THEN s.duration_minutes END), 0) AS minutes
-         FROM bookings b
+         FROM orders b
          LEFT JOIN services s ON s.id = b.service_id
-         WHERE b.therapist_id = ? AND b.booking_date >= ? AND b.booking_date <= ? AND b.deleted_at IS NULL",
+         WHERE b.mechanic_id = ? AND b.order_date >= ? AND b.order_date <= ? AND b.deleted_at IS NULL",
         [$t['id'], $startDate, $endDate]
     );
     $revenue = fetch_one(
         "SELECT COALESCE(SUM(total_amount), 0) AS revenue, COALESCE(SUM(commission_amount), 0) AS commission, COALESCE(SUM(tax_amount), 0) AS tax
          FROM transactions
-         WHERE therapist_id = ? AND payment_status = 'paid' AND deleted_at IS NULL AND DATE(paid_at) >= ? AND DATE(paid_at) <= ?",
+         WHERE mechanic_id = ? AND payment_status = 'paid' AND deleted_at IS NULL AND DATE(paid_at) >= ? AND DATE(paid_at) <= ?",
         [$t['id'], $startDate, $endDate]
     );
     $rating = (float) fetch_value(
-        'SELECT AVG(rating) FROM ratings WHERE therapist_id = ? AND rated_at >= ? AND rated_at <= ?',
+        'SELECT AVG(rating) FROM ratings WHERE mechanic_id = ? AND rated_at >= ? AND rated_at <= ?',
         [$t['id'], $startDate . ' 00:00:00', $endDate . ' 23:59:59']
     );
 
     $rows[] = [
         'name' => $t['name'],
-        'services' => (int) $bookings['completed'],
-        'hours' => round($bookings['minutes'] / 60, 2),
+        'services' => (int) $orders['completed'],
+        'hours' => round($orders['minutes'] / 60, 2),
         'revenue' => (float) $revenue['revenue'],
         'commission' => (float) $revenue['commission'],
         'tax' => (float) $revenue['tax'],
         'rating' => round($rating, 1),
-        'completion' => $bookings['total'] > 0 ? round($bookings['completed'] / $bookings['total'] * 100, 1) : 0,
+        'completion' => $orders['total'] > 0 ? round($orders['completed'] / $orders['total'] * 100, 1) : 0,
     ];
 }
 // Urutkan dari pendapatan terbesar
@@ -53,17 +53,17 @@ usort($rows, function ($a, $b) {
     return $b['revenue'] <=> $a['revenue'];
 });
 
-$exportQuery = http_build_query(['start_date' => $startDate, 'end_date' => $endDate, 'report' => 'therapist']);
+$exportQuery = http_build_query(['start_date' => $startDate, 'end_date' => $endDate, 'report' => 'mechanic']);
 
-$title = 'Laporan Kinerja Terapis';
+$title = 'Laporan Kinerja Mekanik';
 require __DIR__ . '/layout/header.php';
 ?>
 
 <div class="space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-            <h1 class="text-xl md:text-2xl font-bold text-gray-800">Laporan Kinerja Terapis</h1>
-            <p class="text-sm text-gray-500">Analisis performa terapis</p>
+            <h1 class="text-xl md:text-2xl font-bold text-gray-800">Laporan Kinerja Mekanik</h1>
+            <p class="text-sm text-gray-500">Analisis performa mekanik</p>
         </div>
         <div class="flex gap-2">
             <a href="export.php?format=pdf&<?= $exportQuery ?>" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-xl text-sm">Export PDF</a>
@@ -82,11 +82,11 @@ require __DIR__ . '/layout/header.php';
                 <input type="date" name="end_date" value="<?= esc($endDate) ?>" class="<?= $inputClass ?>">
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">Terapis</label>
-                <select name="therapist_id" class="<?= $inputClass ?>">
-                    <option value="">Semua Terapis</option>
-                    <?php foreach ($therapists as $t): ?>
-                        <option value="<?= $t['id'] ?>" <?= $therapistId == $t['id'] ? 'selected' : '' ?>><?= esc($t['name']) ?></option>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Mekanik</label>
+                <select name="mechanic_id" class="<?= $inputClass ?>">
+                    <option value="">Semua Mekanik</option>
+                    <?php foreach ($mechanics as $t): ?>
+                        <option value="<?= $t['id'] ?>" <?= $mechanicId == $t['id'] ? 'selected' : '' ?>><?= esc($t['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

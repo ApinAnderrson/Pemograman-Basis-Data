@@ -1,11 +1,11 @@
 /* =========================================================
-   ARUNA SPA — main.js
+   GARASI MINI RC — main.js
    1. Animasi entrance hero (saat halaman dibuka)
    2. Animasi entrance saat scroll (IntersectionObserver)
    3. Counter angka statistik
    4. Slider hero
    5. Menu mobile + navbar aktif
-   6. Form booking (AJAX ke booking.php)
+   6. Form order (AJAX ke order.php)
    ========================================================= */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -121,8 +121,8 @@
     sections.forEach((s) => sio.observe(s));
   }
 
-  /* ---------- 6. Form booking ---------- */
-  const form = document.getElementById('bookingForm');
+  /* ---------- 6. Form order ---------- */
+  const form = document.getElementById('orderForm');
   const select = document.getElementById('serviceSelect');
   const msg = document.getElementById('formMsg');
 
@@ -159,7 +159,7 @@
         headers: { Accept: 'application/json' },
       });
       const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.message || 'Gagal mengirim booking.');
+      if (!res.ok || !data.ok) throw new Error(data.message || 'Gagal mengirim order.');
 
       showMsg(data.message, true);
       form.reset();
@@ -170,7 +170,7 @@
       showMsg(err.message || 'Terjadi kesalahan, coba lagi.', false);
     } finally {
       btn.disabled = false;
-      label.textContent = 'Kirim Booking';
+      label.textContent = 'Kirim Order';
     }
   });
 })();

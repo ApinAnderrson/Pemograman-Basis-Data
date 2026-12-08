@@ -4,19 +4,19 @@ require_once __DIR__ . '/../includes/init.php';
 require_login(['owner']);
 
 $id = (int) (get_param('id') ?? 0);
-$therapist = null;
+$mechanic = null;
 if ($id) {
-    $therapist = fetch_one('SELECT * FROM therapists WHERE id = ? AND deleted_at IS NULL', [$id]);
-    if (!$therapist) {
-        set_flash('Terapis tidak ditemukan.', 'error');
-        redirect('therapists.php');
+    $mechanic = fetch_one('SELECT * FROM mechanics WHERE id = ? AND deleted_at IS NULL', [$id]);
+    if (!$mechanic) {
+        set_flash('Mekanik tidak ditemukan.', 'error');
+        redirect('mechanics.php');
     }
 }
 
 $defaultCommission = get_setting('default_commission_rate', '0');
 
 $errors = [];
-$data = $therapist ?? ['name' => '', 'phone' => '', 'specialty' => '', 'commission_rate' => '', 'status' => 'active', 'notes' => ''];
+$data = $mechanic ?? ['name' => '', 'phone' => '', 'specialty' => '', 'commission_rate' => '', 'status' => 'active', 'notes' => ''];
 $data += ['username' => '', 'email' => ''];
 
 if (is_post()) {
@@ -40,7 +40,7 @@ if (is_post()) {
         'status' => 'required|in_list[active,inactive,on_leave]',
         'notes' => 'permit_empty|max_length[1000]',
     ];
-    // Terapis baru langsung dibuatkan akun login
+    // Mekanik baru langsung dibuatkan akun login
     if (!$id) {
         $rules += [
             'username' => 'required|min_length[3]|max_length[50]|regex_match[/^[a-zA-Z0-9_]+$/]|is_unique[users.username]',
@@ -67,41 +67,41 @@ if (is_post()) {
         ];
 
         if ($id) {
-            db_update('therapists', $row + ['updated_at' => now()], $id);
-            log_audit('update', 'therapists', $id, $therapist, $row);
-            set_flash('Terapis berhasil diperbarui.');
-            redirect('therapist_detail.php?id=' . $id);
+            db_update('mechanics', $row + ['updated_at' => now()], $id);
+            log_audit('update', 'mechanics', $id, $mechanic, $row);
+            set_flash('Mekanik berhasil diperbarui.');
+            redirect('mechanic_detail.php?id=' . $id);
         }
 
         $newId = db_transaction(function () use ($row, $data) {
-            $therapistId = db_insert('therapists', $row + ['created_at' => now(), 'updated_at' => now()]);
+            $mechanicId = db_insert('mechanics', $row + ['created_at' => now(), 'updated_at' => now()]);
             $userId = db_insert('users', [
                 'username' => $data['username'],
                 'email' => $data['email'],
                 'password' => password_hash($data['password'], PASSWORD_DEFAULT),
                 'full_name' => $data['name'],
-                'role' => 'therapist',
-                'therapist_id' => $therapistId,
+                'role' => 'mechanic',
+                'mechanic_id' => $mechanicId,
                 'is_active' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-            create_notification($userId, 'Akun Dibuat', 'Akun Anda telah dibuat. Silakan login menggunakan kredensial yang diberikan.', 'system', $therapistId);
-            return $therapistId;
+            create_notification($userId, 'Akun Dibuat', 'Akun Anda telah dibuat. Silakan login menggunakan kredensial yang diberikan.', 'system', $mechanicId);
+            return $mechanicId;
         });
 
-        log_audit('create', 'therapists', $newId, null, $row);
-        set_flash('Terapis berhasil ditambahkan.');
-        redirect('therapist_detail.php?id=' . $newId);
+        log_audit('create', 'mechanics', $newId, null, $row);
+        set_flash('Mekanik berhasil ditambahkan.');
+        redirect('mechanic_detail.php?id=' . $newId);
     }
 }
 
-$title = $id ? 'Edit Terapis' : 'Terapis Baru';
+$title = $id ? 'Edit Mekanik' : 'Mekanik Baru';
 require __DIR__ . '/layout/header.php';
 ?>
 
 <div class="mb-6">
-    <a href="therapists.php" class="text-sm text-gray-500 hover:text-gray-700">&larr; Kembali</a>
+    <a href="mechanics.php" class="text-sm text-gray-500 hover:text-gray-700">&larr; Kembali</a>
     <h1 class="text-2xl font-bold text-gray-800 mt-2"><?= $title ?></h1>
 </div>
 
@@ -121,7 +121,7 @@ require __DIR__ . '/layout/header.php';
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Spesialisasi</label>
-                <input type="text" name="specialty" value="<?= esc($data['specialty']) ?>" placeholder="Contoh: Pijat, Facial" class="<?= $inputClass ?>">
+                <input type="text" name="specialty" value="<?= esc($data['specialty']) ?>" placeholder="Contoh: RC elektronik, Tamiya, Cat & body" class="<?= $inputClass ?>">
                 <?= field_error($errors, 'specialty') ?>
             </div>
             <div>
@@ -167,7 +167,7 @@ require __DIR__ . '/layout/header.php';
 
         <div class="flex gap-3 pt-4 border-t border-gray-100">
             <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white font-medium py-2.5 px-6 rounded-xl text-sm"><?= $id ? 'Perbarui' : 'Simpan' ?></button>
-            <a href="therapists.php" class="px-6 py-2.5 text-sm font-medium text-gray-600 border border-gray-300 rounded-xl hover:bg-gray-50">Batal</a>
+            <a href="mechanics.php" class="px-6 py-2.5 text-sm font-medium text-gray-600 border border-gray-300 rounded-xl hover:bg-gray-50">Batal</a>
         </div>
     </form>
 </div>

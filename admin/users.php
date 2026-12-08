@@ -16,13 +16,13 @@ if (is_post()) {
         log_audit('update', 'users', $id, null, ['action' => 'reset_password', 'username' => $target['username']]);
         set_flash("Password user \"{$target['username']}\" berhasil direset. Password baru: {$newPassword}");
     } elseif (post('action') === 'delete') {
-        $bookingCount = (int) fetch_value('SELECT COUNT(*) FROM bookings WHERE created_by = ? AND deleted_at IS NULL', [$id]);
+        $orderCount = (int) fetch_value('SELECT COUNT(*) FROM orders WHERE created_by = ? AND deleted_at IS NULL', [$id]);
         $txCount = (int) fetch_value('SELECT COUNT(*) FROM transactions WHERE (staff_id = ? OR created_by = ?) AND deleted_at IS NULL', [$id, $id]);
 
         if ($id === (int) $me['id']) {
             set_flash('Tidak bisa menghapus akun sendiri.', 'error');
-        } elseif ($bookingCount > 0 || $txCount > 0) {
-            set_flash("User tidak dapat dihapus karena masih memiliki {$bookingCount} booking dan {$txCount} transaksi.", 'error');
+        } elseif ($orderCount > 0 || $txCount > 0) {
+            set_flash("User tidak dapat dihapus karena masih memiliki {$orderCount} order dan {$txCount} transaksi.", 'error');
         } else {
             soft_delete('users', $id);
             log_audit('delete', 'users', $id, ['username' => $target['username'], 'full_name' => $target['full_name']], null);
@@ -63,7 +63,7 @@ require __DIR__ . '/layout/header.php';
         <input type="text" name="search" value="<?= esc($search) ?>" placeholder="Cari username, nama, email..." class="<?= $inputClass ?> max-w-xs">
         <select name="role" class="<?= $inputClass ?> max-w-[180px]">
             <option value="">Semua Role</option>
-            <?php foreach (['owner', 'staff', 'therapist'] as $r): ?>
+            <?php foreach (['owner', 'staff', 'mechanic'] as $r): ?>
                 <option value="<?= $r ?>" <?= $role === $r ? 'selected' : '' ?>><?= role_label($r) ?></option>
             <?php endforeach; ?>
         </select>

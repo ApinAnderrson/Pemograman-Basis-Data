@@ -132,7 +132,7 @@ require __DIR__ . '/layout/header.php';
         data: {
             labels: <?= json_encode(array_column($rows, 'label')) ?>,
             datasets: [
-                { label: 'Gross', data: <?= json_encode(array_map('floatval', array_column($rows, 'gross'))) ?>, backgroundColor: '#A4AA26', borderRadius: 4 },
+                { label: 'Gross', data: <?= json_encode(array_map('floatval', array_column($rows, 'gross'))) ?>, backgroundColor: '#E4572E', borderRadius: 4 },
                 { label: 'Net', data: <?= json_encode(array_map('floatval', array_column($rows, 'net'))) ?>, backgroundColor: '#3b82f6', borderRadius: 4 }
             ]
         },

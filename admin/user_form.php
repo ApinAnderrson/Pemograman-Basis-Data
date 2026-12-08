@@ -13,10 +13,10 @@ if ($id) {
     }
 }
 
-$therapists = fetch_all('SELECT id, name FROM therapists WHERE deleted_at IS NULL ORDER BY name');
+$mechanics = fetch_all('SELECT id, name FROM mechanics WHERE deleted_at IS NULL ORDER BY name');
 
 $errors = [];
-$data = $target ?? ['username' => '', 'email' => '', 'full_name' => '', 'role' => 'staff', 'therapist_id' => '', 'is_active' => 1];
+$data = $target ?? ['username' => '', 'email' => '', 'full_name' => '', 'role' => 'staff', 'mechanic_id' => '', 'is_active' => 1];
 
 if (is_post()) {
     $data = [
@@ -24,7 +24,7 @@ if (is_post()) {
         'email' => post('email'),
         'full_name' => post('full_name'),
         'role' => post('role'),
-        'therapist_id' => post('therapist_id'),
+        'mechanic_id' => post('mechanic_id'),
         'is_active' => post('is_active') === '1' ? 1 : 0,
         'password' => $_POST['password'] ?? '',
     ];
@@ -33,8 +33,8 @@ if (is_post()) {
         'username' => "required|min_length[3]|max_length[50]|regex_match[/^[a-zA-Z0-9_]+$/]|is_unique[users.username$ignore]",
         'email' => "required|valid_email|max_length[100]|is_unique[users.email$ignore]",
         'full_name' => 'required|min_length[2]|max_length[100]',
-        'role' => 'required|in_list[owner,staff,therapist]',
-        'therapist_id' => 'permit_empty|is_natural_no_zero',
+        'role' => 'required|in_list[owner,staff,mechanic]',
+        'mechanic_id' => 'permit_empty|is_natural_no_zero',
         'password' => ($id ? 'permit_empty' : 'required') . '|min_length[8]',
     ], [
         'username' => ['required' => 'Username wajib diisi.', 'regex_match' => 'Username hanya boleh huruf, angka, dan underscore.', 'is_unique' => 'Username sudah digunakan.'],
@@ -42,8 +42,8 @@ if (is_post()) {
         'full_name' => ['required' => 'Nama lengkap wajib diisi.'],
         'password' => ['required' => 'Password wajib diisi.', 'min_length' => 'Password minimal 8 karakter.'],
     ]);
-    if (!$errors && $data['role'] === 'therapist' && $data['therapist_id'] === '') {
-        $errors['therapist_id'] = 'Pilih data terapis untuk akun dengan role Terapis.';
+    if (!$errors && $data['role'] === 'mechanic' && $data['mechanic_id'] === '') {
+        $errors['mechanic_id'] = 'Pilih data mekanik untuk akun dengan role Mekanik.';
     }
     if ($id === (int) $_SESSION['user_id'] && (!$data['is_active'] || $data['role'] !== 'owner')) {
         $errors['role'] = 'Anda tidak bisa menonaktifkan atau mengubah role akun sendiri.';
@@ -55,7 +55,7 @@ if (is_post()) {
             'email' => $data['email'],
             'full_name' => $data['full_name'],
             'role' => $data['role'],
-            'therapist_id' => $data['role'] === 'therapist' ? (int) $data['therapist_id'] : null,
+            'mechanic_id' => $data['role'] === 'mechanic' ? (int) $data['mechanic_id'] : null,
             'is_active' => $data['is_active'],
         ];
         $audit = $row;
@@ -117,21 +117,21 @@ require __DIR__ . '/layout/header.php';
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Role <span class="text-red-500">*</span></label>
                 <select name="role" class="<?= $inputClass ?>">
-                    <?php foreach (['owner', 'staff', 'therapist'] as $r): ?>
+                    <?php foreach (['owner', 'staff', 'mechanic'] as $r): ?>
                         <option value="<?= $r ?>" <?= $data['role'] === $r ? 'selected' : '' ?>><?= role_label($r) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <?= field_error($errors, 'role') ?>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Data Terapis <span class="text-xs text-gray-400">(untuk role Terapis)</span></label>
-                <select name="therapist_id" class="<?= $inputClass ?>">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Data Mekanik <span class="text-xs text-gray-400">(untuk role Mekanik)</span></label>
+                <select name="mechanic_id" class="<?= $inputClass ?>">
                     <option value="">-- Tidak ada --</option>
-                    <?php foreach ($therapists as $t): ?>
-                        <option value="<?= $t['id'] ?>" <?= $data['therapist_id'] == $t['id'] ? 'selected' : '' ?>><?= esc($t['name']) ?></option>
+                    <?php foreach ($mechanics as $t): ?>
+                        <option value="<?= $t['id'] ?>" <?= $data['mechanic_id'] == $t['id'] ? 'selected' : '' ?>><?= esc($t['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <?= field_error($errors, 'therapist_id') ?>
+                <?= field_error($errors, 'mechanic_id') ?>
             </div>
         </div>
         <label class="flex items-center gap-3 cursor-pointer">

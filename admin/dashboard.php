@@ -12,16 +12,16 @@ $revenue = fetch_one(
      WHERE payment_status = 'paid' AND DATE(paid_at) = ? AND deleted_at IS NULL",
     [$today]
 );
-$activeBookings = fetch_value(
-    "SELECT COUNT(*) FROM bookings WHERE booking_date = ? AND status IN ('confirmed', 'in_progress') AND deleted_at IS NULL",
+$activeOrders = fetch_value(
+    "SELECT COUNT(*) FROM orders WHERE order_date = ? AND status IN ('confirmed', 'in_progress') AND deleted_at IS NULL",
     [$today]
 );
-$pendingBookings = fetch_value(
-    "SELECT COUNT(*) FROM bookings WHERE booking_date = ? AND status = 'pending' AND deleted_at IS NULL",
+$pendingOrders = fetch_value(
+    "SELECT COUNT(*) FROM orders WHERE order_date = ? AND status = 'pending' AND deleted_at IS NULL",
     [$today]
 );
 $totalCustomers = fetch_value('SELECT COUNT(*) FROM customers WHERE deleted_at IS NULL');
-$activeTherapists = fetch_value("SELECT COUNT(*) FROM therapists WHERE status = 'active' AND deleted_at IS NULL");
+$activeMechanics = fetch_value("SELECT COUNT(*) FROM mechanics WHERE status = 'active' AND deleted_at IS NULL");
 
 // Grafik pendapatan 7 hari terakhir
 $chartLabels = [];
@@ -39,9 +39,9 @@ for ($i = 6; $i >= 0; $i--) {
     $chartNet[] = (float) $row['net'];
 }
 
-// Booking hari ini per status
+// Order hari ini per status
 $statusRows = fetch_all(
-    "SELECT status, COUNT(*) AS total FROM bookings WHERE booking_date = ? AND deleted_at IS NULL GROUP BY status",
+    "SELECT status, COUNT(*) AS total FROM orders WHERE order_date = ? AND deleted_at IS NULL GROUP BY status",
     [$today]
 );
 $statusLabels = [];
@@ -53,13 +53,13 @@ foreach ($statusRows as $row) {
 
 // Layanan paling sering dipesan bulan ini
 $popular = fetch_all(
-    'SELECT services.name, COUNT(bookings.id) AS booking_count
-     FROM bookings
-     LEFT JOIN services ON services.id = bookings.service_id
-     WHERE bookings.booking_date >= ? AND bookings.booking_date <= ?
-       AND bookings.deleted_at IS NULL AND bookings.service_id IS NOT NULL
+    'SELECT services.name, COUNT(orders.id) AS order_count
+     FROM orders
+     LEFT JOIN services ON services.id = orders.service_id
+     WHERE orders.order_date >= ? AND orders.order_date <= ?
+       AND orders.deleted_at IS NULL AND orders.service_id IS NOT NULL
      GROUP BY services.id, services.name
-     ORDER BY booking_count DESC
+     ORDER BY order_count DESC
      LIMIT 5',
     [date('Y-m-01'), date('Y-m-t')]
 );
@@ -67,10 +67,10 @@ $popular = fetch_all(
 $cards = [
     ['Total Pendapatan', rupiah($revenue['total_revenue']), 'border-primary-500'],
     ['Transaksi Hari Ini', $revenue['total_transactions'], 'border-blue-500'],
-    ['Booking Aktif', $activeBookings, 'border-purple-500'],
-    ['Booking Pending', $pendingBookings, 'border-yellow-500'],
+    ['Order Aktif', $activeOrders, 'border-purple-500'],
+    ['Order Pending', $pendingOrders, 'border-yellow-500'],
     ['Total Customer', $totalCustomers, 'border-teal-500'],
-    ['Terapis Aktif', $activeTherapists, 'border-primary-500'],
+    ['Mekanik Aktif', $activeMechanics, 'border-primary-500'],
 ];
 
 $title = 'Dashboard';
@@ -93,11 +93,11 @@ require __DIR__ . '/layout/header.php';
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     <div class="bg-white rounded-2xl shadow-sm p-5">
-        <h3 class="text-base font-semibold text-gray-800 mb-4">Booking Hari Ini Berdasarkan Status</h3>
+        <h3 class="text-base font-semibold text-gray-800 mb-4">Order Hari Ini Berdasarkan Status</h3>
         <?php if ($statusCounts): ?>
             <div style="height: 220px;"><canvas id="status-chart"></canvas></div>
         <?php else: ?>
-            <p class="text-sm text-gray-400 py-16 text-center">Belum ada booking hari ini</p>
+            <p class="text-sm text-gray-400 py-16 text-center">Belum ada order hari ini</p>
         <?php endif; ?>
     </div>
     <div class="bg-white rounded-2xl shadow-sm p-5">
@@ -121,7 +121,7 @@ require __DIR__ . '/layout/header.php';
         data: {
             labels: <?= json_encode($chartLabels) ?>,
             datasets: [
-                { label: 'Gross', data: <?= json_encode($chartGross) ?>, borderColor: '#A4AA26', backgroundColor: 'rgba(164,170,38,0.1)', fill: true, tension: 0.3 },
+                { label: 'Gross', data: <?= json_encode($chartGross) ?>, borderColor: '#E4572E', backgroundColor: 'rgba(228,87,46,0.1)', fill: true, tension: 0.3 },
                 { label: 'Net', data: <?= json_encode($chartNet) ?>, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)', fill: true, tension: 0.3 }
             ]
         },
@@ -138,7 +138,7 @@ require __DIR__ . '/layout/header.php';
         type: 'doughnut',
         data: {
             labels: <?= json_encode($statusLabels) ?>,
-            datasets: [{ data: <?= json_encode($statusCounts) ?>, backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6', '#f97316', '#A4AA26', '#ef4444', '#6b7280'] }]
+            datasets: [{ data: <?= json_encode($statusCounts) ?>, backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6', '#f97316', '#E4572E', '#ef4444', '#6b7280'] }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
     });
@@ -149,7 +149,7 @@ require __DIR__ . '/layout/header.php';
         type: 'bar',
         data: {
             labels: <?= json_encode(array_column($popular, 'name')) ?>,
-            datasets: [{ label: 'Booking', data: <?= json_encode(array_map('intval', array_column($popular, 'booking_count'))) ?>, backgroundColor: '#A4AA26', borderRadius: 6 }]
+            datasets: [{ label: 'Order', data: <?= json_encode(array_map('intval', array_column($popular, 'order_count'))) ?>, backgroundColor: '#E4572E', borderRadius: 6 }]
         },
         options: {
             indexAxis: 'y',

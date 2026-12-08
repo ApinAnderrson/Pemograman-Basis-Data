@@ -1,12 +1,12 @@
 <?php
-// Struk booking untuk printer thermal (lebar 58, 80, atau 100 mm).
+// Struk order untuk printer thermal (lebar 58, 80, atau 100 mm).
 require_once __DIR__ . '/../includes/init.php';
 
 require_login(['owner', 'staff']);
 
-$booking = find_booking((int) (get_param('id') ?? 0));
-if (!$booking) {
-    die('Booking tidak ditemukan.');
+$order = find_order((int) (get_param('id') ?? 0));
+if (!$order) {
+    die('Order tidak ditemukan.');
 }
 
 $width = (int) (get_param('width') ?? 80);
@@ -17,31 +17,32 @@ $fontSize = $width >= 100 ? 13 : ($width >= 80 ? 12 : 10);
 $titleSize = $width >= 100 ? 18 : ($width >= 80 ? 16 : 13);
 $qrSize = $width >= 100 ? 150 : ($width >= 80 ? 130 : 100);
 
-$isCompleted = $booking['status'] === 'completed';
+$isCompleted = $order['status'] === 'completed';
 $transaction = $isCompleted
-    ? fetch_one('SELECT * FROM transactions WHERE booking_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 1', [$booking['id']])
+    ? fetch_one('SELECT * FROM transactions WHERE order_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 1', [$order['id']])
     : null;
 
-$duration = $booking['total_duration'] ?: $booking['service_duration'];
-$price = $booking['service_ids'] ? $booking['total_price'] : $booking['service_price'];
-$reviewUrl = app_url('rating.php?code=' . urlencode($booking['booking_code']));
+$duration = $order['total_duration'] ?: $order['service_duration'];
+$price = $order['service_ids'] ? $order['total_price'] : $order['service_price'];
+$reviewUrl = app_url('rating.php?code=' . urlencode($order['order_code']));
 
 $rows = [
-    'No. Booking' => '<b>' . esc($booking['booking_code']) . '</b>',
-    'Customer' => esc($booking['customer_name']),
-    'Telepon' => esc($booking['customer_phone'] ?: '-'),
-    'Layanan' => esc($booking['service_names'] ?: $booking['service_name']),
-    'Terapis' => esc($booking['therapist_name'] ?? '-'),
-    'Hari/Tgl' => hari_tanggal($booking['booking_date']),
-    'Jam' => jam($booking['start_time']) . " WIB ({$duration} menit)",
-    'Ruang' => esc($booking['room_name'] ?? '-'),
+    'No. Order' => '<b>' . esc($order['order_code']) . '</b>',
+    'Customer' => esc($order['customer_name']),
+    'Telepon' => esc($order['customer_phone'] ?: '-'),
+    'Unit' => esc($order['unit_name'] ?: '-'),
+    'Layanan' => esc($order['service_names'] ?: $order['service_name']),
+    'Mekanik' => esc($order['mechanic_name'] ?? '-'),
+    'Hari/Tgl' => hari_tanggal($order['order_date']),
+    'Jam' => jam($order['start_time']) . " WIB ({$duration} menit)",
+    'Ruang' => esc($order['workbench_name'] ?? '-'),
 ];
 ?>
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Struk Booking <?= esc($booking['booking_code']) ?></title>
+    <title>Struk Order <?= esc($order['order_code']) ?></title>
     <style>
         @page { size: <?= $width ?>mm auto; margin: 0; }
         body { margin: 0; padding: 10px; }
@@ -59,8 +60,8 @@ $rows = [
 <body>
 <div class="struk">
     <div class="center">
-        <div style="font-size: <?= $titleSize ?>px; font-weight: bold;">Serena Spa</div>
-        <div style="font-size: <?= $fontSize - 2 ?>px;">STRUK BOOKING</div>
+        <div style="font-size: <?= $titleSize ?>px; font-weight: bold;"><?= esc(APP_NAME) ?></div>
+        <div style="font-size: <?= $fontSize - 2 ?>px;">STRUK ORDER</div>
     </div>
     <div class="line"></div>
     <table>

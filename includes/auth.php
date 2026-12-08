@@ -1,5 +1,5 @@
 <?php
-// Session login dan pengecekan hak akses (owner, staff, therapist).
+// Session login dan pengecekan hak akses (owner, staff, mechanic).
 
 function start_session()
 {
@@ -9,7 +9,7 @@ function start_session()
 
     // Satu session untuk seluruh aplikasi (website dan folder admin/)
     $path = app_folder();
-    session_name('spa_native_session');
+    session_name('bengkel_session');
     session_start([
         'use_strict_mode' => true,
         'use_only_cookies' => true,
@@ -40,9 +40,9 @@ function clear_session()
 function home_page($role)
 {
     if ($role === 'staff') {
-        return 'bookings.php';
+        return 'orders.php';
     }
-    if ($role === 'therapist') {
+    if ($role === 'mechanic') {
         return 'my_schedule.php';
     }
     return 'dashboard.php';
@@ -85,7 +85,7 @@ function require_login($roles = [])
 
     $_SESSION['user_role'] = $user['role'];
     $_SESSION['user_name'] = $user['full_name'];
-    $_SESSION['therapist_id'] = $user['therapist_id'];
+    $_SESSION['mechanic_id'] = $user['mechanic_id'];
 
     return $user;
 }

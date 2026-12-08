@@ -10,7 +10,7 @@ if (!$tx) {
     redirect('transactions.php');
 }
 
-$booking = $tx['booking_id'] ? fetch_one('SELECT id, booking_code FROM bookings WHERE id = ?', [$tx['booking_id']]) : null;
+$order = $tx['order_id'] ? fetch_one('SELECT id, order_code FROM orders WHERE id = ?', [$tx['order_id']]) : null;
 
 $title = 'Detail Transaksi';
 require __DIR__ . '/layout/header.php';
@@ -37,8 +37,8 @@ require __DIR__ . '/layout/header.php';
                 <p class="font-semibold text-gray-800"><?= esc($tx['service_name'] ?? '-') ?></p>
             </div>
             <div>
-                <p class="text-xs font-medium text-gray-400 uppercase mb-1">Terapis</p>
-                <p class="font-semibold text-gray-800"><?= esc($tx['therapist_name'] ?? '-') ?></p>
+                <p class="text-xs font-medium text-gray-400 uppercase mb-1">Mekanik</p>
+                <p class="font-semibold text-gray-800"><?= esc($tx['mechanic_name'] ?? '-') ?></p>
             </div>
             <div>
                 <p class="text-xs font-medium text-gray-400 uppercase mb-1">Staff</p>
@@ -58,10 +58,10 @@ require __DIR__ . '/layout/header.php';
                     <p class="text-gray-800"><?= tanggal($tx['paid_at'], true) ?></p>
                 </div>
             <?php endif; ?>
-            <?php if ($booking): ?>
+            <?php if ($order): ?>
                 <div>
-                    <p class="text-xs font-medium text-gray-400 uppercase mb-1">Booking</p>
-                    <a href="booking_detail.php?id=<?= $booking['id'] ?>" class="font-mono text-primary-600 hover:underline"><?= esc($booking['booking_code']) ?></a>
+                    <p class="text-xs font-medium text-gray-400 uppercase mb-1">Order</p>
+                    <a href="order_detail.php?id=<?= $order['id'] ?>" class="font-mono text-primary-600 hover:underline"><?= esc($order['order_code']) ?></a>
                 </div>
             <?php endif; ?>
         </div>
@@ -76,7 +76,7 @@ require __DIR__ . '/layout/header.php';
                 <div class="flex justify-between"><span class="text-gray-500">Pajak</span><span class="text-gray-800"><?= rupiah($tx['tax_amount']) ?></span></div>
             <?php endif; ?>
             <div class="flex justify-between border-t border-gray-100 pt-2 font-semibold"><span class="text-gray-700">Total</span><span class="text-lg text-primary-600"><?= rupiah($tx['total_amount']) ?></span></div>
-            <div class="flex justify-between pt-2"><span class="text-gray-500">Komisi Terapis (<?= (float) ($tx['commission_rate'] ?? 0) ?>%)</span><span class="text-gray-800"><?= rupiah($tx['commission_amount']) ?></span></div>
+            <div class="flex justify-between pt-2"><span class="text-gray-500">Komisi Mekanik (<?= (float) ($tx['commission_rate'] ?? 0) ?>%)</span><span class="text-gray-800"><?= rupiah($tx['commission_amount']) ?></span></div>
             <div class="flex justify-between"><span class="text-gray-500">Pendapatan Bersih</span><span class="text-gray-800 font-semibold"><?= rupiah($tx['net_revenue']) ?></span></div>
         </div>
     </div>

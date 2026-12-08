@@ -28,11 +28,11 @@ $summary = fetch_one(
 );
 
 $result = paginate(
-    "SELECT transactions.*, customers.name AS customer_name, services.name AS service_name, therapists.name AS therapist_name
+    "SELECT transactions.*, customers.name AS customer_name, services.name AS service_name, mechanics.name AS mechanic_name
      FROM transactions
      LEFT JOIN customers ON customers.id = transactions.customer_id
      LEFT JOIN services ON services.id = transactions.service_id
-     LEFT JOIN therapists ON therapists.id = transactions.therapist_id
+     LEFT JOIN mechanics ON mechanics.id = transactions.mechanic_id
      WHERE $where",
     $params,
     'paid_at DESC',

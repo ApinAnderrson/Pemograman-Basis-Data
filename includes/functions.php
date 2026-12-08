@@ -73,7 +73,7 @@ function check_csrf()
     if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
         $message = 'Sesi form sudah kedaluwarsa. Silakan muat ulang halaman dan coba lagi.';
         http_response_code(419);
-        // Form booking di website mengirim lewat fetch dan menunggu JSON
+        // Form order di website mengirim lewat fetch dan menunggu JSON
         if (strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
             header('Content-Type: application/json; charset=utf-8');
             die(json_encode(['ok' => false, 'message' => $message]));
@@ -93,7 +93,7 @@ function url_with($changes)
     return $path . ($params ? '?' . http_build_query($params) : '');
 }
 
-// Folder aplikasi di server, misalnya /spa (tanpa /admin di belakangnya).
+// Folder aplikasi di server, misalnya /bengkel (tanpa /admin di belakangnya).
 function app_folder()
 {
     $folder = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
@@ -103,7 +103,7 @@ function app_folder()
     return $folder;
 }
 
-// Alamat lengkap aplikasi, misalnya http://localhost/spa/rating.php
+// Alamat lengkap aplikasi, misalnya http://localhost/bengkel/rating.php
 function app_url($path)
 {
     $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
@@ -147,13 +147,13 @@ function jam($time)
 function status_label($status)
 {
     $labels = [
-        'pending' => 'Pending',
-        'confirmed' => 'Confirmed',
-        'in_progress' => 'In Progress',
+        'pending' => 'Menunggu',
+        'confirmed' => 'Dikonfirmasi',
+        'in_progress' => 'Dikerjakan',
         'awaiting_payment' => 'Menunggu Bayar',
-        'completed' => 'Completed',
-        'cancelled' => 'Cancelled',
-        'no_show' => 'No Show',
+        'completed' => 'Selesai',
+        'cancelled' => 'Batal',
+        'no_show' => 'Tidak Datang',
         'active' => 'Aktif',
         'inactive' => 'Nonaktif',
         'on_leave' => 'Cuti',
@@ -184,7 +184,7 @@ function payment_method_label($method)
 
 function role_label($role)
 {
-    $labels = ['owner' => 'Owner', 'staff' => 'Staff', 'therapist' => 'Terapis'];
+    $labels = ['owner' => 'Owner', 'staff' => 'Staff', 'mechanic' => 'Mekanik'];
     return $labels[$role] ?? $role;
 }
 
